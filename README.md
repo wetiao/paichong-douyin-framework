@@ -7,7 +7,7 @@
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1677FF">
     <img alt="status" src="https://img.shields.io/badge/status-public%20beta%20free-23845B">
     <img alt="license" src="https://img.shields.io/badge/license-proprietary%20EULA-E5484D">
-    <img alt="plugin SDK" src="https://img.shields.io/badge/plugin%20SDK-4.4.0-1677FF">
+    <img alt="plugin SDK" src="https://img.shields.io/badge/plugin%20SDK-4.5.0-1677FF">
   </p>
 </div>
 
@@ -18,7 +18,9 @@
 >
 > 本项目与抖音、字节跳动及其关联公司没有任何隶属、合作或官方授权关系。使用自动化软件存在账号限制或封禁风险，请阅读[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
 
-当前版本：**4.25.0**（2026-12-16）　·　插件 SDK：**4.4.0**　·　系统：Windows 10/11 64 位
+当前版本：**4.26.0**（2026-12-17）　·　插件 SDK：**4.5.0**　·　系统：Windows 10/11 64 位
+
+**本次更新**　插件可以列出已登录账号，按 UID 选择操作账号。新版[接口总览演示](examples/api_showcase/README.md)提供账号下拉框，已启动的任务会继续使用原先选择的账号。
 
 ## 下载
 
@@ -26,11 +28,14 @@
 
 | 文件 | GitHub Releases | 官网镜像 |
 |---|---|---|
-| 派虫抖音框架 4.25.0（Windows x64） | [下载安装包](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.25.0/paichong-douyin-framework-4.25.0-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.25.0-win64.zip) |
-| 插件开发 Skill 1.9.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.25.0/paichong-plugin-skill-1.9.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.9.0.zip) |
+| 派虫抖音框架 4.26.0（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.0/paichong-douyin-framework-4.26.0-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.26.0-win64.zip) |
+| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.0/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
+| 插件开发 Skill 1.10.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.0/paichong-plugin-skill-1.10.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.10.0.zip) |
+| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.0/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
 | 全部版本 | [Releases](https://github.com/wetiao/paichong-douyin-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
 
 - **完整解压后再运行**。不要只复制 `派虫抖音框架.exe`，`_internal` 与 `依赖` 目录必须保留在程序旁边。
+- **体验多账号操作**　先升级到 4.26.0，再通过「插件 → 导入包…」直接导入 `api_showcase-1.3.0.zip`。打开「界面」，在「操作账号」中选择昵称和 UID，保持 `dry_run` 进行只读演示。
 - 首次启动会要求激活。公开测试期间可免费领取测试授权码，请加 **QQ 群 316795106**（群号、群二维码和官网入口也显示在客户端内）。
 - 只从本仓库 Releases、官网或官方 QQ 群获取安装包。不要使用来源不明的“破解版”或二次打包版本。
 
@@ -43,8 +48,8 @@
 - **账号关系**：关注/取消关注、粉丝与关注列表、作品详情与用户资料查询。
 - **内容创作**：使用主站会话上传并发布作品、删除作品；支持私密、好友和公开可见性参数。
 - **搜索与发现**：关键词搜索、热点、推荐流、分享链接解析、表情目录。
-- **插件系统**：插件 SDK 4.4.0、清单校验、自定义插件窗口、事件订阅和手动派发；同一套 SDK 也提供 AI 辅助开发用的插件开发 Skill。
-- **自动化接口**：本机 HTTP 接口，方便把框架能力接入自己的工作流。
+- **插件系统**：插件 SDK 4.5.0 支持选择操作账号、清单校验、自定义插件窗口、事件订阅和手动派发。
+- **自动化接口**：插件直接调用进程内 `ctx.*` 接口。本机 HTTP 接口默认关闭。
 - **自动更新**：客户端内检查、下载、SHA-256 与签名校验，替换失败自动回滚。
 - **本地数据**：账号会话快照、日志、插件和配置保存在本机数据目录，可随客户端迁移。
 
@@ -71,13 +76,15 @@
 
 本仓库公开了插件 SDK、清单 Schema、接口手册和示例插件；**框架核心源代码仍然私有**。
 
-- 安装包：[paichong_framework_sdk-4.4.0-py3-none-any.whl](assets/paichong_framework_sdk-4.4.0-py3-none-any.whl)
+- 安装包：[paichong_framework_sdk-4.5.0-py3-none-any.whl](assets/paichong_framework_sdk-4.5.0-py3-none-any.whl)
 - 接口手册：[插件 SDK 接口手册](docs/plugin-sdk.md)
 - 界面规范：[插件 UI 规范](docs/ui-guidelines.md)
 - 示例插件：[api_showcase](examples/api_showcase/README.md)
 - 清单 Schema：[plugin-manifest.schema.json](assets/plugin-manifest.schema.json)
 
-如果需要让 AI 助手帮助你开发插件，可下载**插件开发 Skill 1.9.0**（包含 SDK、手册、示例和 `SKILL.md`）。插件示例默认 `dry_run`，只执行只读查询；写操作需要显式切换为 `live`。
+开发多账号插件时，用 `ctx.accounts.list()` 读取当前租户的已登录账号，再用 `ctx.accounts.use(account_id)` 取得独立的账号上下文。参见[选择已登录账号](docs/plugin-sdk.md#选择已登录账号)。
+
+使用 AI 助手开发插件时，可下载**插件开发 Skill 1.10.0**（包含 SDK、手册、示例和 `SKILL.md`）。示例默认使用 `dry_run`，会实际执行只读查询。切换到 `live` 后，接口自检也会执行已配置的发送、互动、发布和删除操作。
 
 ## 公开测试说明
 

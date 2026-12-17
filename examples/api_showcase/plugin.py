@@ -48,8 +48,8 @@ class ApiShowcase(Plugin):
                 pass
 
     @staticmethod
-    def _live(ctx) -> bool:
-        return str(ctx.config.get("mode") or "dry_run").strip().lower() == "live"
+    def _live(config) -> bool:
+        return str(config.get("mode") or "dry_run").strip().lower() == "live"
 
     # ---- 事件：覆盖全部可订阅类型 ----
 
@@ -58,7 +58,7 @@ class ApiShowcase(Plugin):
         ctx.log.info("事件 message.received", text=event.text, message_type=event.message_type,
                      conversation=event.conversation_id, sender=event.sender_uid)
         reply_text = str(ctx.config.get("reply_text") or "").strip()
-        if not self._live(ctx) or not reply_text or not event.is_incoming:
+        if not self._live(ctx.config) or not reply_text or not event.is_incoming:
             return
         receipt = ctx.im.reply(event, reply_text)
         ctx.log.info("ctx.im.reply 已调用", accepted=receipt.accepted,
@@ -112,12 +112,14 @@ class ApiShowcase(Plugin):
 
     # ---- 自检：只读接口 ----
 
-    def self_check(self, ctx):
-        user = str(ctx.config.get("demo_user") or "").strip()
-        video = str(ctx.config.get("demo_video") or "").strip()
-        comment = str(ctx.config.get("demo_comment") or "").strip()
-        keyword = str(ctx.config.get("demo_keyword") or "抖音").strip()
-        link = str(ctx.config.get("demo_link") or "").strip()
+    def self_check(self, ctx, config=None):
+        # 账号上下文共享配置。自检全程使用启动时的参数，避免读到下次操作的模式和目标。
+        config = ctx.config.all() if config is None else config
+        user = str(config.get("demo_user") or "").strip()
+        video = str(config.get("demo_video") or "").strip()
+        comment = str(config.get("demo_comment") or "").strip()
+        keyword = str(config.get("demo_keyword") or "抖音").strip()
+        link = str(config.get("demo_link") or "").strip()
 
         self._demo(ctx, "ctx.account.profile",
                    lambda: ctx.account.profile(user or ctx.account_id,
@@ -161,18 +163,18 @@ class ApiShowcase(Plugin):
                      int_value=ctx.kv.get_int("showcase:count", 0))
         ctx.kv.delete("showcase:last")
 
-        self._write_demos(ctx, user=user, video=video, comment=comment)
+        self._write_demos(ctx, config, user=user, video=video, comment=comment)
 
     # ---- 自检：写接口（默认 dry-run） ----
 
-    def _write_demos(self, ctx, *, user, video, comment):
-        account = str(ctx.config.get("demo_account") or "").strip()
-        conversation = str(ctx.config.get("demo_conversation") or "").strip()
-        image = str(ctx.config.get("demo_image_base64") or "").strip()
-        sticker = str(ctx.config.get("demo_sticker_url") or "").strip()
-        publish_file = str(ctx.config.get("publish_file") or "").strip()
-        delete_id = str(ctx.config.get("delete_item_id") or "").strip()
-        title = str(ctx.config.get("publish_title") or "接口演示").strip()
+    def _write_demos(self, ctx, config, *, user, video, comment):
+        account = str(config.get("demo_account") or "").strip()
+        conversation = str(config.get("demo_conversation") or "").strip()
+        image = str(config.get("demo_image_base64") or "").strip()
+        sticker = str(config.get("demo_sticker_url") or "").strip()
+        publish_file = str(config.get("publish_file") or "").strip()
+        delete_id = str(config.get("delete_item_id") or "").strip()
+        title = str(config.get("publish_title") or "接口演示").strip()
 
         cases = []
         if account and conversation:
@@ -207,7 +209,7 @@ class ApiShowcase(Plugin):
             cases.append(("ctx.publish.delete",
                           lambda: ctx.publish.delete(delete_id)))
 
-        if not self._live(ctx):
+        if not self._live(config):
             for name, _ in cases:
                 ctx.log.info("dry-run：写操作未执行（mode=live 后生效）", api=name)
                 self._emit("dry-run：未执行 " + name)
@@ -237,11 +239,12 @@ class ApiShowcase(Plugin):
         rows = result.get("items") if isinstance(result, dict) else None
         return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
-    def _auto_demo(self, ctx, window, apply_values):
+    def _auto_demo(self, ctx, window, apply_values, config=None):
         """自动读取当前账号资料/作品/评论，回填参数并跑一遍只读接口。
 
         优先使用当前账号自己的作品与评论；账号没有作品时，用关键词搜索结果兜底。
         """
+        config = ctx.config.all() if config is None else config
         account = str(ctx.account_id or window.account_id or "")
         if not account:
             raise RuntimeError("当前没有登录账号，请先扫码登录")
@@ -253,7 +256,7 @@ class ApiShowcase(Plugin):
         first = next((item for item in works_items if item.get("videoId")), None)
         video_id = str((first or {}).get("videoId") or "")
         link = str((first or {}).get("link") or "")
-        keyword = str(ctx.config.get("demo_keyword") or self.DEFAULTS["demo_keyword"])
+        keyword = str(config.get("demo_keyword") or self.DEFAULTS["demo_keyword"])
         videos = self._record(ctx, "ctx.search.videos",
                               ctx.search.videos(keyword, count=3))
         users = self._record(ctx, "ctx.search.users",
@@ -294,14 +297,14 @@ class ApiShowcase(Plugin):
         ctx.kv.delete("showcase:auto")
 
         values = {
-            "mode": str(ctx.config.get("mode") or "dry_run"),
+            "mode": str(config.get("mode") or "dry_run"),
             "demo_keyword": keyword,
             "demo_user": user,
             "demo_video": video_id,
             "demo_comment": comment_id,
             "demo_link": link,
             "demo_account": account,
-            "reply_text": str(ctx.config.get("reply_text") or self.DEFAULTS["reply_text"]),
+            "reply_text": str(config.get("reply_text") or self.DEFAULTS["reply_text"]),
         }
         window.ui_call(lambda: apply_values(values))
         return {"account": account, "video": video_id, "comment": comment_id,
@@ -330,8 +333,15 @@ class ApiShowcase(Plugin):
         config = dict(self.DEFAULTS)
         config.update({key: value for key, value in dict(window.config).items()
                        if value not in (None, "")})
-        config.setdefault("demo_account", str(window.account_id or ""))
-        config.setdefault("demo_user", str(window.account_id or ""))
+        accounts = {f"{row['nickname'] or '未命名'}（{row['accountId']}）": row["accountId"]
+                    for row in ctx.accounts.list()}
+        uid = str(config.get("demo_account") or window.account_id or ctx.account_id or "").strip()
+        uid = uid or next(iter(accounts.values()), "")
+        initial = next((name for name, value in accounts.items() if value == uid), None)
+        if initial is None:
+            initial = f"未登录（{uid}）" if uid else "暂无已登录账号"
+            accounts[initial] = uid
+        config.setdefault("demo_user", uid)
         label_font = ("Microsoft YaHei UI", 11)
         entries = {}
 
@@ -341,7 +351,7 @@ class ApiShowcase(Plugin):
                      font=("Microsoft YaHei UI", 18, "bold")).pack(anchor="w")
         ctk.CTkLabel(
             head, anchor="w", font=("Microsoft YaHei UI", 11), text_color="#666666",
-            text="窗口由插件自绘；点「一键演示」会自动读取当前账号的资料/作品/评论并填入参数（只读）。"
+            text="选择操作账号后，点「一键演示」读取该账号的资料、作品和评论并填入参数（只读）。"
         ).pack(anchor="w", pady=(2, 0))
 
         form = ctk.CTkFrame(root, corner_radius=10)
@@ -374,12 +384,32 @@ class ApiShowcase(Plugin):
         field(1, 2, "demo_video", "作品 ID")
         field(2, 0, "demo_comment", "评论 ID")
         field(2, 2, "demo_link", "分享链接")
-        field(3, 0, "demo_account", "发送账号")
         field(3, 2, "demo_conversation", "会话 ID")
         field(4, 0, "reply_text", "自动回复文本")
         field(4, 2, "publish_file", "视频文件", browse=True)
         field(5, 0, "publish_title", "发布标题")
         field(5, 2, "delete_item_id", "删除作品 ID")
+
+        selection = ctk.StringVar(master=root, value=initial)
+
+        def change_account(*_):
+            nonlocal uid
+            new_uid = accounts[selection.get()]
+            if new_uid == uid:
+                return
+            if entries["demo_user"].get().strip() == uid:
+                entries["demo_user"].delete(0, "end")
+                entries["demo_user"].insert(0, new_uid)
+            uid = new_uid
+            entries["demo_conversation"].delete(0, "end")
+            entries["delete_item_id"].delete(0, "end")
+
+        ctk.CTkLabel(form, text="操作账号", anchor="w", font=label_font).grid(
+            row=3, column=0, sticky="w", padx=(10, 4), pady=4)
+        account_menu = ctk.CTkOptionMenu(form, values=list(accounts), variable=selection,
+                                         dynamic_resizing=False, height=30, font=label_font)
+        selection.trace_add("write", change_account)
+        account_menu.grid(row=3, column=1, sticky="ew", padx=(0, 10), pady=4)
 
         actions = ctk.CTkFrame(root, fg_color="transparent")
         actions.pack(fill="x", padx=18, pady=(2, 6))
@@ -399,27 +429,39 @@ class ApiShowcase(Plugin):
         def collect():
             values = {key: entry.get().strip() for key, entry in entries.items()}
             values["mode"] = mode.get()
+            values["demo_account"] = uid
             return values
 
         def save():
             try:
-                window.save_config(collect())
+                values = window.save_config(collect())
             except Exception as error:
                 append("保存配置失败：%s" % error)
-                return False
+                return None
             status.configure(text="配置已保存")
             append("配置已保存")
-            return True
+            return values
 
-        def run(label, function):
+        def run(label, values, function):
+            account_id = values["demo_account"]
+            try:
+                selected = ctx.accounts.use(account_id)
+            except RuntimeError as error:
+                if str(error) != "PLUGIN_ACCOUNT_NOT_LOGGED_IN":
+                    raise
+                status.configure(text="操作账号未登录")
+                append("账号 %s 未登录，请重新登录或选择其他账号。" % account_id)
+                return
+            label = f"{label}（UID {account_id}）"
             status.configure(text=label + "…")
+            append(label + "…")
 
             def work():
                 try:
-                    result = function()
+                    result = function(selected)
                 except Exception as error:
-                    window.ui_call(lambda: (append("%s 失败：%s" % (label, error)),
-                                            status.configure(text="失败")))
+                    window.ui_call(lambda message=str(error): (
+                        append("%s 失败：%s" % (label, message)), status.configure(text="失败")))
                     return
                 window.ui_call(lambda: (append("%s：%s" % (label, self._brief(result))),
                                         status.configure(text="完成")))
@@ -429,10 +471,9 @@ class ApiShowcase(Plugin):
         self._ui_emit = lambda text: window.ui_call(lambda: append(text))
 
         def apply_auto(values):
+            if values["demo_account"] != uid:
+                return
             for key, value in values.items():
-                if key == "mode":
-                    mode.set(str(value))
-                    continue
                 entry = entries.get(key)
                 if entry is not None:
                     entry.delete(0, "end")
@@ -441,33 +482,32 @@ class ApiShowcase(Plugin):
             append("已自动填入账号/作品/评论参数，可继续点「运行接口自检」")
 
         def auto_demo():
-            if not save():
-                return
-            append("一键演示：正在读取当前账号资料/作品/评论…")
-            run("一键演示", lambda: self._auto_demo(ctx, window, apply_auto))
+            values = save()
+            if values:
+                run("一键演示", values, lambda selected: self._auto_demo(
+                    selected, window, apply_auto, values))
 
         def run_self_check():
-            if not save():
-                return
-            append("开始接口自检…")
-            run("接口自检", lambda: self.self_check(ctx))
+            values = save()
+            if values:
+                run("接口自检", values, lambda selected: self.self_check(selected, values))
 
         def send_test():
-            values = collect()
-            if not save():
+            values = save()
+            if not values:
                 return
             if values["mode"] != "live":
                 append("dry-run：未发送（mode=live 后生效）")
                 return
             if not values["demo_account"] or not values["demo_conversation"]:
-                append("请填写发送账号与会话 ID")
+                append("请选择操作账号并填写会话 ID")
                 return
-            run("发送测试消息", lambda: ctx.im.send_text(
-                values["demo_account"], values["demo_conversation"], "接口演示"))
+            run("发送测试消息", values, lambda selected: selected.im.send_text(
+                values["demo_conversation"], "接口演示"))
 
         def publish_private():
-            values = collect()
-            if not save():
+            values = save()
+            if not values:
                 return
             if values["mode"] != "live":
                 append("dry-run：未发布（mode=live 后生效）")
@@ -475,13 +515,13 @@ class ApiShowcase(Plugin):
             if not values["publish_file"]:
                 append("请选择视频文件")
                 return
-            run("发布私密作品", lambda: ctx.publish.video(
+            run("发布私密作品", values, lambda selected: selected.publish.video(
                 values["publish_file"], title=values["publish_title"] or "接口演示",
                 visibility="private"))
 
         def delete_item():
-            values = collect()
-            if not save():
+            values = save()
+            if not values:
                 return
             if values["mode"] != "live":
                 append("dry-run：未删除（mode=live 后生效）")
@@ -489,7 +529,7 @@ class ApiShowcase(Plugin):
             if not values["delete_item_id"]:
                 append("请填写删除作品 ID")
                 return
-            run("删除作品", lambda: ctx.publish.delete(values["delete_item_id"]))
+            run("删除作品", values, lambda selected: selected.publish.delete(values["delete_item_id"]))
 
         for text, command, width in (
                 ("一键演示（自动找参数）", auto_demo, 150),

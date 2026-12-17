@@ -4,18 +4,20 @@
 
 ## 运行第一个插件
 
+只想体验多账号选择时，使用框架 4.26.0 或更新版本，按[快速开始](quickstart.md#试用多账号演示)直接导入示例插件 1.3.0 即可。开发自己的插件时，请按以下步骤安装 SDK 4.5.0。
+
 1. 在自己的插件开发目录打开 PowerShell，使用 Python 3.10 或更高版本创建虚拟环境。将下面的 `$repo` 改为本仓库解压或克隆后的目录。
 
    ```powershell
    $repo = 'C:\你的目录\paichong-douyin-framework'
    py -3 -m venv .venv
-   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps "$repo\assets\paichong_framework_sdk-4.4.0-py3-none-any.whl"
+   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps "$repo\assets\paichong_framework_sdk-4.5.0-py3-none-any.whl"
    Copy-Item -LiteralPath "$repo\examples\api_showcase" -Destination .\api_showcase -Recurse
    ```
 
 2. 在编辑器中选择刚创建的 `.venv\Scripts\python.exe`。以支持 Python 类型提示的编辑器打开 `api_showcase/plugin.py`。在 `@on(` 内可查看事件，在 `MessageFilter(` 内可查看筛选参数；输入 `event.` 或 `ctx.` 可以查看事件字段或宿主方法。
 3. 示例默认 `mode=dry_run`：只读接口会实际查询，写操作只写日志；填好目标并把 `mode` 改为 `live` 后才会真正发送、互动或发布。
-4. 在正式版「插件」页点击「安装插件…」，选择开发目录中的 `api_showcase`。安装后派发一次 `manual.invoke`（payload `{"action":"self_check"}`）即可运行全部接口；每个接口的返回摘要写入插件日志。
+4. 在「插件」页点击「安装插件…」，选择开发目录中的 `api_showcase`。点击「界面」，选择「操作账号」，再点「一键演示（自动找参数）」和「运行接口自检」。也可以派发 `manual.invoke`（payload `{"action":"self_check"}`）在事件上下文中运行自检。每个接口的返回摘要写入插件日志。
 
 **在编辑器里查看错误位置。** 使用 VS Code + Pylance 时，可在工作区设置中将 `python.analysis.typeCheckingMode` 设为 `standard`。使用 Pyright 时，可在插件工程的 `pyrightconfig.json` 中设置 `{"typeCheckingMode": "standard"}`。例如，在示例中把 `"image"` 写成 `"imgae"`，编辑器会标记该筛选声明，框架加载时也会给出修正建议。
 
@@ -82,6 +84,44 @@ def build_ui(self, ctx, window):
 
 桌面版的 IM 连接接收群消息和可见的平台推送。收到 WebSocket 互动通知信号时，框架立即唤醒当前账号的 HTTP 同步任务，平时约每 10 秒补查一次。`notification.received` 在同步任务读到新增通知详情后交付，信号本身不会触发插件回调。`comment.received` 和 `follow.received` 需由相应接入方派发，定时任务需由宿主调度。框架内部的同步告警显示在运行日志中。
 
+## 选择已登录账号
+
+框架 4.26.0 和 SDK 4.5.0 起，插件可通过 `ctx.accounts` 选择执行操作的账号。`ctx.account` 仍用于查询用户、管理本人资料等操作。
+
+| 接口 | 返回值与范围 |
+|---|---|
+| `ctx.accounts.list()` | 返回 `list[dict]`。只读取当前租户本地已认证的会话，按 UID 去重，排除已失效或仅留有登录快照的账号。没有可用账号时返回 `[]`。 |
+| `ctx.accounts.use(account_id)` | 返回绑定该 UID 的新 `Context`。原 `ctx` 和此前选出的其他上下文保持不变。 |
+
+编辑器将账号字典标为 `AccountInfo`，将选定账号的上下文标为 `SelectedContext`。每项包含 `accountId`（字符串 UID）、`nickname`（昵称）、`avatarUrl`（无缓存时为空字符串）和 `sessionState`（本地会话状态）。列表查询不会联网核验登录状态。选择时请传入 `accountId`，昵称可能重复。
+
+下面的只读示例按账号查询本地已入库的最大消息序号。
+
+```python
+def local_progress(ctx):
+    progress = {}
+    for row in ctx.accounts.list():
+        selected = ctx.accounts.use(row["accountId"])
+        progress[selected.account_id] = selected.im.last_seq()
+    return progress
+```
+
+在 `selected` 上调用账号资料、私信、互动、搜索、发布、代理等接口时，框架使用选中的账号。同一租户内，同一插件的各个上下文共享配置和 KV。需要按账号保存进度时，可用 `f"last_seq:{selected.account_id}"` 作为键。
+
+原 `ctx.im` 和 `ctx.proxy` 的用法保持不变。通过 `use` 得到的上下文可省略下表中的 `account_id`，也可沿用原签名并传入相同 UID。省略 UID 时，`fetch_messages` 的翻页游标须用关键字 `cursor=` 传入。
+
+| 原调用 | 选定账号后 |
+|---|---|
+| `ctx.im.send_text(account_id, conversation_id, text)` | `selected.im.send_text(conversation_id, text)` |
+| `ctx.im.send_image(account_id, conversation_id, image_base64)` | `selected.im.send_image(conversation_id, image_base64)` |
+| `ctx.im.send_emoji(account_id, conversation_id, emoji)` | `selected.im.send_emoji(conversation_id, emoji)` |
+| `ctx.im.favorite_emoji(account_id, sticker_url)` | `selected.im.favorite_emoji(sticker_url)` |
+| `ctx.im.fetch_messages(account_id, conversation_id, cursor=cursor)` | `selected.im.fetch_messages(conversation_id, cursor=cursor)` |
+| `ctx.proxy.switch(account_id, proxy_id)` | `selected.proxy.switch(proxy_id)` |
+
+- 传给 `use` 的账号为空、不存在或已失效时，框架抛出 `RuntimeError("PLUGIN_ACCOUNT_NOT_LOGGED_IN")`。如果账号在列出后失效，请刷新列表再选择。
+- 在绑定的上下文中传入其他 UID，或用 `selected.im.reply(message, text)` 回复其他账号收到的消息，会抛出 `ValueError("PLUGIN_ACCOUNT_MISMATCH")`。回复仍限于该账号收到消息的原私聊或已授权的原群，引用也须属于同账号、同会话。
+
 ## 监听账号会话状态
 
 需要在账号失效时暂停任务的插件，可把 `account.session.changed` 加入清单的 `triggers`，再订阅对应状态。
@@ -136,7 +176,7 @@ class GroupImages(Plugin):
 
 ### 在群成员入群或评论提及时运行插件
 
-安装 SDK 4.4.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
+安装 SDK 4.5.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
 
 ```python
 from framework_sdk import (
@@ -390,10 +430,10 @@ class Publisher(Plugin):
 
 希望编辑器在清单里也能补全键和事件名时，将本仓库的 [plugin-manifest.schema.json](../assets/plugin-manifest.schema.json) 复制到自己的插件目录，在清单顶层加入 `"$schema": "./plugin-manifest.schema.json"`。也可以让该相对路径指向项目内共用的一份文件。
 
-例如，将随包示例中群图片筛选的 `"image"` 改成 `"imgae"` 后再安装，宿主会给出下面的诊断。此处省略了机器上的目录前缀。
+例如，将[群图片筛选示例](#筛选一条消息)中的 `"image"` 改成 `"imgae"` 后再安装，宿主会给出类似下面的诊断。
 
 ```text
-插件 com.paichong.api_showcase · …\plugin.py:22 · ApiShowcase.on_group_image where.message_type：收到 'imgae'；可选 text、sticker、image、video、shared_video、shared_album、card、quote、view_once、voice、recall、read、unknown；你是否想写 'image'？
+插件 com.example.group_images · …\plugin.py:6 · GroupImages.on_group_image where.message_type：收到 'imgae'；可选 text、sticker、image、video、shared_video、shared_album、card、quote、view_once、voice、recall、read、unknown；你是否想写 'image'？
 ```
 
 | 写法 | 应检查的位置 | 改法 |
