@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "派虫插件清单",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "entry"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry": {
+      "type": "string",
+      "description": "入口，格式为文件名.py:插件类名"
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "message.received",
+          "group.message.received",
+          "notification.received",
+          "message.unclassified",
+          "group.member.joined",
+          "comment.mentioned",
+          "account.session.changed",
+          "comment.received",
+          "follow.received",
+          "schedule.cron",
+          "manual.invoke"
+        ]
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "config_schema": {
+      "type": "object"
+    },
+    "ui": {
+      "type": "object",
+      "required": [
+        "entry"
+      ],
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 2000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 2000
+        }
+      },
+      "additionalProperties": false
+    },
+    "min_framework": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "publisher": {
+      "type": "string"
+    }
+  }
+}

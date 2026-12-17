@@ -1,0 +1,176 @@
+<div align="center">
+  <img src="assets/paichong-icon.png" width="96" height="96" alt="派虫抖音框架">
+  <h1>派虫抖音框架</h1>
+  <p><strong>多账号私信、群消息、互动通知、评论回复与作品发布，统一到一个 Windows 桌面工作台。</strong></p>
+  <p>
+    <a href="https://github.com/wetiao/paichong-douyin-framework/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/wetiao/paichong-douyin-framework?label=release&color=23845B"></a>
+    <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1677FF">
+    <img alt="status" src="https://img.shields.io/badge/status-public%20beta%20free-23845B">
+    <img alt="license" src="https://img.shields.io/badge/license-proprietary%20EULA-E5484D">
+    <img alt="plugin SDK" src="https://img.shields.io/badge/plugin%20SDK-4.4.0-1677FF">
+  </p>
+</div>
+
+> [!IMPORTANT]
+> **本仓库不包含框架核心源代码。** 这里只提供编译后的发行包、使用文档、插件 SDK、示例和问题反馈入口。派虫抖音框架是闭源专有软件，不是开源项目。
+>
+> **当前为公开测试阶段，不收取软件使用费。** 客户端首次使用仍需要测试授权码；授权、版本通知和问题反馈请加 QQ 群 **316795106**。
+>
+> 本项目与抖音、字节跳动及其关联公司没有任何隶属、合作或官方授权关系。使用自动化软件存在账号限制或封禁风险，请阅读[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
+
+当前版本：**4.25.0**（2026-12-16）　·　插件 SDK：**4.4.0**　·　系统：Windows 10/11 64 位
+
+## 下载
+
+优先从本仓库的 **Releases** 下载；国内访问较慢时，可使用官网下载页。
+
+| 文件 | GitHub Releases | 官网镜像 |
+|---|---|---|
+| 派虫抖音框架 4.25.0（Windows x64） | [下载安装包](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.25.0/paichong-douyin-framework-4.25.0-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.25.0-win64.zip) |
+| 插件开发 Skill 1.9.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.25.0/paichong-plugin-skill-1.9.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.9.0.zip) |
+| 全部版本 | [Releases](https://github.com/wetiao/paichong-douyin-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
+
+- **完整解压后再运行**。不要只复制 `派虫抖音框架.exe`，`_internal` 与 `依赖` 目录必须保留在程序旁边。
+- 首次启动会要求激活。公开测试期间可免费领取测试授权码，请加 **QQ 群 316795106**（群号、群二维码和官网入口也显示在客户端内）。
+- 只从本仓库 Releases、官网或官方 QQ 群获取安装包。不要使用来源不明的“破解版”或二次打包版本。
+
+## 主要能力
+
+- **账号与登录**：桌面图形界面、多账号管理、抖音 App 扫码登录，无需先在浏览器里登录。
+- **私信与群消息**：实时收件、历史消息读取、去重、会话列表；支持文字、图片、表情、分享等消息类型。
+- **互动通知**：评论、提及、关注、点赞等互动通知集中接收，可交给插件自动处理。
+- **评论与回复**：发表一级评论、回复一级/二级评论、删除评论、评论点赞；支持通过插件做批量任务，并对评论的公开可见性做只读核对。
+- **账号关系**：关注/取消关注、粉丝与关注列表、作品详情与用户资料查询。
+- **内容创作**：使用主站会话上传并发布作品、删除作品；支持私密、好友和公开可见性参数。
+- **搜索与发现**：关键词搜索、热点、推荐流、分享链接解析、表情目录。
+- **插件系统**：插件 SDK 4.4.0、清单校验、自定义插件窗口、事件订阅和手动派发；同一套 SDK 也提供 AI 辅助开发用的插件开发 Skill。
+- **自动化接口**：本机 HTTP 接口，方便把框架能力接入自己的工作流。
+- **自动更新**：客户端内检查、下载、SHA-256 与签名校验，替换失败自动回滚。
+- **本地数据**：账号会话快照、日志、插件和配置保存在本机数据目录，可随客户端迁移。
+
+## 快速开始
+
+1. 从上面的下载链接取得 ZIP，解压到普通可写目录，双击 `派虫抖音框架.exe`。
+2. Windows 如显示“未知发布者”提示，请先确认文件来自本仓库 Releases、官网或官方 QQ 群。
+3. 加入 **QQ 群 316795106**，按群内说明获取**公开测试授权码**。
+4. 打开「设置 → 激活/续费」，粘贴授权码完成激活。
+5. 打开「账号管理 → 添加账号」，用抖音 App 扫码并确认。
+6. 在「概览」「日志」「消息」「插件」页查看收件、互动和插件状态；设置页可检查版本更新。
+
+更完整的步骤和常见问题见 [快速开始](docs/quickstart.md)。
+
+默认数据目录：`%LOCALAPPDATA%\PaiChongDouyin\data`。请不要把该目录、登录快照或授权码发给别人。
+
+## 评论发布与公开可见性
+
+评论提交回执“已受理”不等于评论已经公开显示。平台可能按作品把新评论放入审核、折叠或有限可见状态。更换到可正常展示评论的目标作品后，批量发布可以继续按正常流程进行。
+
+框架在评论受理后会只读核对平台评论状态；未公开展示的评论不会按成功处理，也不会因此自动重发。详见 [评论发布与公开可见性说明](docs/comment-visibility.md)。
+
+## 插件开发
+
+本仓库公开了插件 SDK、清单 Schema、接口手册和示例插件；**框架核心源代码仍然私有**。
+
+- 安装包：[paichong_framework_sdk-4.4.0-py3-none-any.whl](assets/paichong_framework_sdk-4.4.0-py3-none-any.whl)
+- 接口手册：[插件 SDK 接口手册](docs/plugin-sdk.md)
+- 界面规范：[插件 UI 规范](docs/ui-guidelines.md)
+- 示例插件：[api_showcase](examples/api_showcase/README.md)
+- 清单 Schema：[plugin-manifest.schema.json](assets/plugin-manifest.schema.json)
+
+如果需要让 AI 助手帮助你开发插件，可下载**插件开发 Skill 1.9.0**（包含 SDK、手册、示例和 `SKILL.md`）。插件示例默认 `dry_run`，只执行只读查询；写操作需要显式切换为 `live`。
+
+## 公开测试说明
+
+- 当前公开测试不收取软件使用费；客户端激活是为公测授权、设备绑定和版本管理保留的机制，不是付费墙。
+- 免费测试授权码请从 QQ 群 **316795106** 获取。授权码、机器码和登录会话属于个人敏感信息，不要公开发布。
+- 测试期间功能、接口和平台行为可能变化；不提供 SLA 或可用性保证。
+- 软件仅供学习与个人研究使用，请勿用于商业或违法用途；请遵守抖音平台规则并控制操作频率。
+- 批量任务和评论发布前，建议先确认目标作品允许正常评论/公开显示，避免对同一已受理评论重复提交。
+- 公开测试结束后是否继续免费、是否调整授权方式，以作者后续公告为准。
+
+## 常见问题
+
+<details>
+<summary><strong>这是开源项目吗？</strong></summary>
+
+不是。本仓库是公开发行与文档页面，不包含框架核心源代码，也没有使用 MIT、Apache、GPL 等开源许可。插件 SDK、文档和示例公开，是为了让开发者可以开发插件。
+
+</details>
+
+<details>
+<summary><strong>现在收费吗？怎么获取授权码？</strong></summary>
+
+当前公开测试不收费。客户端仍需输入测试授权码；请加 QQ 群 **316795106** 获取，并按群内说明完成激活。公开测试结束后的授权方式以官方公告为准。
+
+</details>
+
+<details>
+<summary><strong>评论显示“平台已受理”，但别人看不到？</strong></summary>
+
+平台受理不代表公开展示。平台可能按作品进行审核、折叠或限制可见性。框架会以只读方式检查评论状态；如果评论持续不公开，应停止该作品的批量任务，先核对原评论，不要重复发送。参见[评论发布与公开可见性说明](docs/comment-visibility.md)。
+
+</details>
+
+<details>
+<summary><strong>为什么客户端要求激活？</strong></summary>
+
+激活用于登记公测授权、绑定设备和提供后续更新支持。未激活时客户端会限制功能；激活完成后即可使用公开测试功能。机器码不包含原始硬件信息，可在激活窗口复制。
+
+</details>
+
+<details>
+<summary><strong>支持 macOS 或 Linux 吗？</strong></summary>
+
+当前只提供 Windows 10/11 64 位客户端。浏览器登录不是前提条件；账号通过抖音 App 扫码登录。
+
+</details>
+
+<details>
+<summary><strong>如何反馈问题？</strong></summary>
+
+可以在本仓库 Issues 提交问题，或加入 QQ 群 **316795106** 反馈。提交前请查看快速开始中的排查说明；不要发送 Cookie、session、授权码、机器码、密码、私信正文或评论正文。需要日志时可通过客户端的“导出诊断日志”功能获取脱敏结果，发送前请自行检查。
+
+</details>
+
+<details>
+<summary><strong>使用自动化有什么风险？</strong></summary>
+
+可能需要应对平台验证，也可能触发账号限制或封禁。请使用合规的操作频率，优先在测试账号上验证，并自行评估风险。软件按现状提供，作者不对账号封禁、数据丢失或平台规则变化承担责任。完整说明见[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
+
+</details>
+
+## 文档
+
+- [快速开始](docs/quickstart.md)
+- [评论发布与公开可见性说明](docs/comment-visibility.md)
+- [插件 SDK 接口手册](docs/plugin-sdk.md)
+- [插件 UI 规范](docs/ui-guidelines.md)
+- [示例插件](examples/api_showcase/README.md)
+- [更新日志](CHANGELOG.md)
+- 官网文档：[快速开始](https://app.paibug.site/docs/quickstart.html) · [插件 SDK 手册](https://app.paibug.site/docs/plugin-sdk.html)
+
+## 支持与联系
+
+| 渠道 | 信息 |
+|---|---|
+| QQ 交流群 | **316795106**（公开测试授权、版本通知、问题反馈） |
+| 官网 | <https://app.paibug.site/> |
+| 论坛/社区 | <https://app.paibug.site/community/> |
+| 问题反馈 | [本仓库 Issues](https://github.com/wetiao/paichong-douyin-framework/issues) |
+
+<p>
+  <img src="assets/qq-group.png" width="260" alt="派虫抖音框架交流群 316795106">
+</p>
+
+## 许可证与声明
+
+- [最终用户许可协议（公开测试版）](LICENSE.md)
+- [免责声明](DISCLAIMER.md)
+- [隐私说明](PRIVACY.md)
+- [第三方组件与许可说明](THIRD-PARTY-NOTICES.md)
+- [贡献说明](CONTRIBUTING.md)（不接收框架源代码贡献）
+- [安全报告](SECURITY.md)
+
+派虫抖音框架为专有软件，版权归作者所有。除许可协议明确授予的权利外，保留所有权利。本仓库不授予任何获取、修改或反向工程框架核心源代码的权利。
+
+<p align="center"><sub>© 2026 派虫抖音框架 · 请在遵守平台规则的前提下使用</sub></p>

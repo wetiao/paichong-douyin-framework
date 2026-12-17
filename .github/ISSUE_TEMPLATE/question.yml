@@ -1,0 +1,30 @@
+name: 使用咨询
+description: 咨询功能、配置、授权或插件相关问题
+title: "[咨询] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        授权码领取、公开测试和实时支持请优先加入 QQ 群 **316795106**。请在公开 Issue 中避免发布个人敏感信息。
+  - type: input
+    id: version
+    attributes:
+      label: 框架版本
+      placeholder: "例如 4.25.0"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: 你的问题
+      description: 请说明你希望完成什么，以及已经尝试过哪些步骤。
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: QQ 群内昵称（可选）
+      description: 不要填写密码、授权码或机器码。
+    validations:
+      required: false

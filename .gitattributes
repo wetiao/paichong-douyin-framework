@@ -1,0 +1,9 @@
+* text=auto
+*.md text
+*.yml text
+*.yaml text
+*.json text
+*.png binary
+*.jpg binary
+*.ico binary
+*.whl binary

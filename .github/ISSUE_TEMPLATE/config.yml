@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 官网 / 公开测试授权与交流群（QQ 群 316795106）
+    url: https://app.paibug.site/
+    about: 下载、公开测试授权、版本通知和官方交流群信息。
+  - name: 使用文档
+    url: https://app.paibug.site/docs/quickstart.html
+    about: 查看快速开始和常见问题。
+  - name: 插件 SDK 文档
+    url: https://app.paibug.site/docs/plugin-sdk.html
+    about: 查看插件开发接口、示例和评论发布相关说明。

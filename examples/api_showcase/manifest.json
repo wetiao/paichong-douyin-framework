@@ -1,0 +1,52 @@
+{
+  "name": "com.paichong.api_showcase",
+  "version": "1.2.0",
+  "min_framework": "0.1.0",
+  "entry": "plugin.py:ApiShowcase",
+  "triggers": [
+    "message.received",
+    "group.message.received",
+    "notification.received",
+    "message.unclassified",
+    "group.member.joined",
+    "comment.mentioned",
+    "comment.received",
+    "follow.received",
+    "manual.invoke"
+  ],
+  "permissions": [
+    "im.read",
+    "im.reply",
+    "account.read",
+    "interaction.read",
+    "interaction.write",
+    "publish.video",
+    "publish.delete",
+    "storage.kv"
+  ],
+  "publisher": "派虫",
+  "title": "接口总览演示",
+  "description": "覆盖事件、私信、账号、互动、搜索、热点、推荐、解析、表情、发布、KV 与日志的示例插件；默认 dry-run，不发消息、不发布",
+  "ui": {
+    "entry": "build_ui",
+    "title": "接口总览演示",
+    "width": 780,
+    "height": 640
+  },
+  "config_schema": {
+    "mode": "string",
+    "reply_text": "string",
+    "demo_user": "string",
+    "demo_video": "string",
+    "demo_comment": "string",
+    "demo_keyword": "string",
+    "demo_link": "string",
+    "demo_account": "string",
+    "demo_conversation": "string",
+    "demo_image_base64": "string",
+    "demo_sticker_url": "string",
+    "publish_file": "string",
+    "publish_title": "string",
+    "delete_item_id": "string"
+  }
+}

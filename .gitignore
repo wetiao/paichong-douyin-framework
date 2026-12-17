@@ -1,0 +1,57 @@
+# This public repository is a distribution and documentation repo.
+# Never add framework source, build artifacts, credentials, or local data here.
+
+# Private source and local development trees
+框架/
+协议/
+测试/
+验证组件/
+local-private/
+website/
+dist/
+build/
+release-next/
+build-next/
+build-backups/
+.venv/
+venv/
+
+# Python/JS build artifacts and caches
+__pycache__/
+*.py[cod]
+node_modules/
+.pkgs/
+
+# Binaries and release archives belong in GitHub Releases, not git
+*.exe
+*.zip
+*.7z
+*.rar
+*.msi
+*.dll
+*.pyd
+*.so
+*.dylib
+
+# Secrets and local account data
+secret.key
+secrets.json
+cookies.json
+storage.json
+license.json
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

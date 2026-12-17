@@ -1,0 +1,411 @@
+# 派虫抖音框架插件 SDK 接口手册
+
+插件负责选择事件、设置筛选条件和实现处理函数。宿主负责收件、分类和派发，并向函数提供 `Context` 与事件对象。插件可以只观察事件，按需调用宿主能力。
+
+## 运行第一个插件
+
+1. 在自己的插件开发目录打开 PowerShell，使用 Python 3.10 或更高版本创建虚拟环境。将下面的 `$repo` 改为本仓库解压或克隆后的目录。
+
+   ```powershell
+   $repo = 'C:\你的目录\paichong-douyin-framework'
+   py -3 -m venv .venv
+   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps "$repo\assets\paichong_framework_sdk-4.4.0-py3-none-any.whl"
+   Copy-Item -LiteralPath "$repo\examples\api_showcase" -Destination .\api_showcase -Recurse
+   ```
+
+2. 在编辑器中选择刚创建的 `.venv\Scripts\python.exe`。以支持 Python 类型提示的编辑器打开 `api_showcase/plugin.py`。在 `@on(` 内可查看事件，在 `MessageFilter(` 内可查看筛选参数；输入 `event.` 或 `ctx.` 可以查看事件字段或宿主方法。
+3. 示例默认 `mode=dry_run`：只读接口会实际查询，写操作只写日志；填好目标并把 `mode` 改为 `live` 后才会真正发送、互动或发布。
+4. 在正式版「插件」页点击「安装插件…」，选择开发目录中的 `api_showcase`。安装后派发一次 `manual.invoke`（payload `{"action":"self_check"}`）即可运行全部接口；每个接口的返回摘要写入插件日志。
+
+**在编辑器里查看错误位置。** 使用 VS Code + Pylance 时，可在工作区设置中将 `python.analysis.typeCheckingMode` 设为 `standard`。使用 Pyright 时，可在插件工程的 `pyrightconfig.json` 中设置 `{"typeCheckingMode": "standard"}`。例如，在示例中把 `"image"` 写成 `"imgae"`，编辑器会标记该筛选声明，框架加载时也会给出修正建议。
+
+示例源代码：[插件实现](../examples/api_showcase/plugin.py)，[清单](../examples/api_showcase/manifest.json)，[接口覆盖说明](../examples/api_showcase/README.md)。
+
+## 插件自绘窗口
+
+插件可以创建并布局自己的窗口，框架只提供 Toplevel 容器、线程桥和配置持久化，不渲染表单。先在清单里声明入口：
+
+```json
+"ui": {
+  "entry": "build_ui",
+  "title": "接口总览演示",
+  "width": 780,
+  "height": 640
+}
+```
+
+插件类实现 `build_ui(self, ctx, window)`，该方法在 Tk 主线程执行，可以直接使用 `tkinter` / `customtkinter`：
+
+```python
+def build_ui(self, ctx, window):
+    import customtkinter as ctk
+    ctk.CTkLabel(window.root, text="我的插件").pack()
+    ctk.CTkButton(window.root, text="运行",
+                  command=lambda: self.run(ctx)).pack()
+```
+
+`window` 提供：
+
+| 成员 | 说明 |
+|---|---|
+| `root` | Tk/CTk Toplevel，插件自由添加控件 |
+| `config` | 当前插件配置的副本 |
+| `account_id` | 打开窗口时绑定的活跃账号（没有登录账号时为空字符串） |
+| `save_config(values, merge=True)` | 持久化配置；不重载插件实例，插件通过 `ctx.config` 读取新值 |
+| `ui_call(fn)` | 从工作线程安全地回到 UI 线程执行 |
+| `toast(message, kind="info")` | 轻提示 |
+| `on_close(fn)` / `close()` | 关闭回调与关闭窗口 |
+
+插件页在清单声明了 `ui.entry` 时会显示「界面」按钮（双击插件行也可打开）。耗时操作请自行开线程，完成后用 `window.ui_call(...)` 更新控件；不要在非 UI 线程直接操作 Tk 控件。
+
+**交付与更新**：把插件目录放到 `<数据目录>/plugin-dev/<插件名>/`，在「插件 → 开发目录」刷新后一键安装/重载；也可以压成 ZIP 用「导入包…」安装。已安装插件会记录安装来源，右键「更新插件」可从原目录/原包更新并保留配置。
+
+**界面风格**：插件窗口应与客户端保持一致——使用 `customtkinter` 控件；主色 `#1677FF`，正文 `#1D2129`，辅助文字 `#86909C`，边框 `#E5E6EB`；外边距 18–20，圆角 12；危险操作二次确认；耗时操作开线程后 `window.ui_call` 回 UI。完整规范见 [插件 UI 规范](ui-guidelines.md)。
+
+## 订阅事件
+
+在 `Plugin` 子类的公开实例方法上使用 `@on(event_type, *, account=None, where=None)`。处理函数签名为 `(self, ctx, event)`；可使用普通函数或 `async def`。稳定的字符串名称和 SDK 顶层常量均可使用。
+
+| 顶层常量 | 事件名 | 载荷与触发条件 |
+|---|---|---|
+| `EVENT_MESSAGE` | `message.received` | `MessageView`。当前账号收到的一对一私信，可进一步区分普通和陌生人收件箱。 |
+| `EVENT_GROUP_MESSAGE` | `group.message.received` | `MessageView`。已登录账号的收件响应或授权通道交付了可识别的群消息。 |
+| `EVENT_GROUP_MEMBER_JOINED` | `group.member.joined` | `GroupMemberJoinedEvent`。每位已识别的新成员对应一次回调。 |
+| `EVENT_COMMENT_MENTIONED` | `comment.mentioned` | `CommentMentionedEvent`。一条可定位的评论提及了当前账号。 |
+| `EVENT_ACCOUNT_SESSION_CHANGED` | `account.session.changed` | `AccountSessionChangedEvent`。账号会话状态发生变化。 |
+| `EVENT_NOTIFICATION` | `notification.received` | `MessageView`。IM 连接上的可见平台推送、互动通知同步所得的新记录，以及宿主已授权通道交付的通知共用此事件。纯角标更新不触发回调。 |
+| `EVENT_UNCLASSIFIED` | `message.unclassified` | `MessageView`。已经有消息记录，其来源信息不足或互相冲突。未知内容类型仍可属于一个已知来源。 |
+| `EVENT_COMMENT` | `comment.received` | 由接入方派发的字典，字段由该接入方约定。 |
+| `EVENT_FOLLOW` | `follow.received` | 由接入方派发的字典，字段由该接入方约定。 |
+| `EVENT_SCHEDULE` | `schedule.cron` | 定时事件字典。`@schedule(cron)` 声明 cron 表达式，处理函数可接收 `(self, ctx)` 或 `(self, ctx, event)`；实际触发需要宿主调度方。 |
+| `EVENT_MANUAL` | `manual.invoke` | 手动调用事件，由发起方提供字典载荷。 |
+
+桌面版的 IM 连接接收群消息和可见的平台推送。收到 WebSocket 互动通知信号时，框架立即唤醒当前账号的 HTTP 同步任务，平时约每 10 秒补查一次。`notification.received` 在同步任务读到新增通知详情后交付，信号本身不会触发插件回调。`comment.received` 和 `follow.received` 需由相应接入方派发，定时任务需由宿主调度。框架内部的同步告警显示在运行日志中。
+
+## 监听账号会话状态
+
+需要在账号失效时暂停任务的插件，可把 `account.session.changed` 加入清单的 `triggers`，再订阅对应状态。
+
+```python
+from framework_sdk import (
+    EVENT_ACCOUNT_SESSION_CHANGED, AccountSessionChangedEvent,
+    AccountSessionChangedFilter, Plugin, on,
+)
+
+
+class SessionMonitor(Plugin):
+    @on(EVENT_ACCOUNT_SESSION_CHANGED, where=AccountSessionChangedFilter(state="expired"))
+    def expired(self, ctx, event: AccountSessionChangedEvent):
+        ctx.log.warn("账号登录已失效，请重新扫码", account_id=event.account_id, code=event.code)
+```
+
+省略 `where` 可接收全部状态。按 `account_id` 区分账号，按 `session_id` 区分本次登录的框架本地会话。事件还提供前一状态 `previous_state`（首次可为空）、当前状态 `state`、简短状态码 `code`（可为空）和 Unix 秒时间戳 `occurred_at`。六个字段均可用于等值筛选。事件不含平台登录凭证或原始请求、响应。
+
+| `state` | 含义 |
+|---|---|
+| `online` | 会话可用，包括复核恢复 |
+| `checking` | 正在核验登录状态 |
+| `network_error` | 临时连接异常，尚不能据此判断登录失效 |
+| `verification_required` | 当前操作需要完成身份验证 |
+| `expired` | 已确认登录失效，需要重新登录 |
+
+运行中的插件接收状态变化，重复检测到相同状态不会重复通知。会话恢复后再次失效会再次通知。插件加载前错过的状态不会回放。通知不会重发此前的业务操作。回调可能在后台线程执行，更新窗口时使用 `window.ui_call(...)`。
+
+## 筛选一条消息
+
+```python
+from framework_sdk import EVENT_GROUP_MESSAGE, Context, MessageFilter, MessageView, Plugin, on
+
+
+class GroupImages(Plugin):
+    @on(EVENT_GROUP_MESSAGE, where=MessageFilter(
+        message_type="image", direction="in", historical=False, replayed=False
+    ))
+    def on_group_image(self, ctx: Context, event: MessageView) -> None:
+        ctx.log.info("收到本次新增的群图片", message_type=event.message_type)
+```
+
+- `account="123"` 仅接收匹配该接收账号 ID 的事件。省略 `account` 会匹配当前租户中派发至该插件的账号。
+- `where` 默认不限制字段。每个键对应事件字段，多个条件同时按等值匹配。`MessageFilter(message_type="image")` 和 `{"message_type": "image"}` 表达同一条件。
+- 使用 SDK 字段名，如 `message_type`、`sender_uid`。来自本机 HTTP 接口的 `messageType` 等 JSON 名称应由宿主在派发时转换。
+- 需要“图片或视频”、正文包含关键词、时间范围等条件时，在处理函数内判断，如 `if event.message_type in ("image", "video"):`。在 `where` 里传列表不会表达“或”。
+- 只处理首次实时收件时，同时指定 `historical=False` 和 `replayed=False`。同日的新消息也可能在重启后本地回放。
+- 四种消息事件共用 `MessageFilter` 的字段集合。评论、关注、定时和手动事件使用字典载荷；对这些事件设置 `where` 时，应按提供该事件的宿主所约定的键名和值填写。
+
+## 按账号、群和发送人选择回复目标
+
+### 在群成员入群或评论提及时运行插件
+
+安装 SDK 4.4.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
+
+```python
+from framework_sdk import (
+    EVENT_GROUP_MEMBER_JOINED, EVENT_COMMENT_MENTIONED, Context, Plugin, on,
+    GroupMemberJoinedEvent, GroupMemberJoinedFilter,
+    CommentMentionedEvent, CommentMentionedFilter,
+)
+
+
+class CommunityEvents(Plugin):
+    @on(EVENT_GROUP_MEMBER_JOINED, account="10001",
+        where=GroupMemberJoinedFilter(group_id="70001"))
+    def joined(self, ctx: Context, event: GroupMemberJoinedEvent) -> None:
+        ctx.log.info("成员加入指定群", group=event.group_id, member=event.member_uid)
+
+    @on(EVENT_COMMENT_MENTIONED, account="10001",
+        where=CommentMentionedFilter(video_id="80001"))
+    def mentioned(self, ctx: Context, event: CommentMentionedEvent) -> None:
+        ctx.log.info("作品评论提及本账号", actor=event.actor_uid, comment=event.comment_id)
+```
+
+| 参数 | 含义 |
+|---|---|
+| 两类事件的 `account_id`、`occurred_at` | 接收事件的扫码账号 ID、平台事件时间（Unix 秒）。 |
+| `event_id`、`message_id` | 前者用于识别同一次业务事件，可用于插件自身的幂等处理。后者定位触发它的原始消息或通知。 |
+| 入群的 `group_id`、`group_name` | 新成员加入的群会话 ID 和可用的群名。 |
+| `member_uid`、`member_name` | 实际入群的新成员。一个平台消息包含多位新人时，框架按成员分别派发。 |
+| 入群的 `reply_target` | 原群入群记录的 `MessageView`。需要在原群发言的插件可将其传给 `ctx.im.reply`，发送能力取决于该账号的授权群通道。此属性用于回复定位。 |
+| `inviter_uid`、`inviter_name` | 平台明确提供的邀请人。不能确定时为空字符串，通过分享入口入群不等于对方主动邀请。 |
+| 提及的 `mentioned_uid`、`actor_uid`、`actor_name` | 被提及的当前账号，以及平台提供的评论人 ID 和昵称。 |
+| `video_id`、`comment_id`、`comment_text` | 被提及的作品、具体评论和平台提供的评论正文。缺失的可选文本为空字符串。 |
+
+`where` 使用 `GroupMemberJoinedFilter` 或 `CommentMentionedFilter` 中的字段精确匹配，多个条件同时生效。ID 使用字符串。筛选新成员用 `member_uid`，筛选评论人用 `actor_uid`。把群筛选的 `member_uid` 错写为 `memeber_uid` 时，可以在编辑器或插件加载诊断中定位出错的键。
+
+专用回调只处理首次实收。历史补收和启动回放可供查看，同一次入群、同一账号在同一评论中被提及，重复到达时均不再次触发专用处理器。成员退出后再次入群，有新的入群记录时仍会触发。通用消息订阅用于观察来源，欢迎或回复等业务动作应选择相应的专用回调，避免插件在通用和专用处理器里各执行一遍。向评论区回复时应使用评论能力和评论 ID，`ctx.im.reply` 处理的是会话内回复。
+
+框架在调用专用处理器前持久化事件 ID。处理器抛错或进程在执行中退出时，同一事件不会自动重试。需要补偿业务操作的插件可使用 `event.event_id` 记录自己的执行结果。
+
+完整可运行代码见[示例处理器](../examples/api_showcase/plugin.py)和[接口覆盖说明](../examples/api_showcase/README.md)。
+
+### 筛选原会话的回复目标
+
+例如，账号 `10001` 在群 `70001` 收到用户 `20002` 的消息。下面的处理器只观察同时满足这三个条件的新消息。将示例字符串替换成实际接收事件中的 ID。即使群名或昵称发生变更，这组条件仍按 ID 匹配。
+
+```python
+from framework_sdk import EVENT_GROUP_MESSAGE, Context, MessageFilter, MessageView, Plugin, on
+
+
+class SelectedGroupMember(Plugin):
+    @on(EVENT_GROUP_MESSAGE, where=MessageFilter(
+        account_id="10001", group_id="70001", sender_uid="20002",
+        direction="in", historical=False, replayed=False,
+    ))
+    def on_group_message(self, ctx: Context, event: MessageView) -> None:
+        ctx.log.info("匹配指定群成员", account=event.account_id, group=event.group_id,
+                     sender=event.sender_uid, message=event.message_id)
+```
+
+- **指定账号收到的私信**可以订阅 `EVENT_MESSAGE`，筛选 `account_id` 和 `sender_uid`。**指定群的全部成员**可以订阅 `EVENT_GROUP_MESSAGE`，仅筛选 `account_id` 和 `group_id`。
+- `group_id` 表示群会话，`sender_uid` 表示发言人。对群事件调用 `reply` 表达发回该群的意图；要给成员发私信，需要该账号与该成员之间已有的单聊会话。
+- 若用 `@on(..., account="10001")` 指定账号，可省略 `where.account_id`。两处同时填写时必须一致。
+
+处理函数收到 `event` 后可以选用下列调用。每行是一次独立操作。
+
+| 操作 | 调用 |
+|---|---|
+| 向原私聊或已配置的原粉丝群回复文字 | `ctx.im.reply(event, "回复文字")` |
+| 在私聊中引用触发事件的消息 | `ctx.im.reply(event, "回复文字", quote_message_id=event.message_id)` |
+| 在原私聊中引用先前收到的消息 | `ctx.im.reply(event, "回复文字", quote_message_id=saved_message_id)` |
+
+保存引用时，将消息 ID 与 `account_id`、`source_category`、`conversation_id` 一起保存。再次引用时，原消息应属于同一账号和会话。通知事件没有可对话的目标。
+
+### 配置正式宿主的粉丝群发送
+
+群文字发送需要为经营者账号开通 `im.group_message`，并取得该账号在本应用下的 `open_id` 和经营授权凭证（business token）。官方要求回复群消息时订阅群消息 Webhook。抖音在群内以“群聊小助手”的身份展示通过这项能力发出的消息。[群消息能力与授权](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/tutorial/open-capabilities/management/private-domain/private-and-group-message) · [群消息 Webhook](https://developer.open-douyin.com/docs/resource/zh-cn/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/group-fans-webhook) · [发送身份变更公告](https://developer.open-douyin.com/forum/bulletin/post/68a5727a8df1fae01b3e6b68)
+
+在框架数据目录新建 `group-replies.json`（默认路径为 `%LOCALAPPDATA%\PaiChongDouyin\data\group-replies.json`）。每个扫码账号单独配置一组映射。以下值均为占位符。
+
+```json
+{
+  "accounts": {
+    "<扫码账号的 account_id>": {
+      "open_id": "<同一经营者在此应用中的 open_id>",
+      "token_env": "DSH_GROUP_ACCESS_TOKEN",
+      "groups": {
+        "<插件收到的 event.group_id>": "<同一粉丝群的开放平台 group_id>"
+      }
+    }
+  }
+}
+```
+
+1. 映射左侧使用该账号收到的群事件中的 `group_id`。右侧使用同一个粉丝群在官方查询群信息接口返回的 `group_id`，也可以使用该群官方 Webhook 中的 `content.conversation_short_id`。工作台群列表提供的 `group_token` 是另一种参数，本配置使用 `group_id`。[官方发送群消息接口](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/im-group-message-send)
+2. 将经营授权凭证写入 `token_env` 指定的环境变量，确保启动框架的进程可以读取它。群回复时宿主会重新读取 JSON 映射，保存后下一次群回复即生效。更换 Windows 环境变量值后，从已取得新变量的环境重新启动框架。多个经营者使用各自的变量名。
+3. 插件只传入收到的 `event` 和文字。宿主按账号和群 ID 查映射，只向列入该账号配置的粉丝群提交请求。平台文本长度上限为 150 字。
+
+**群内原生引用。** 官方粉丝群发送接口目前没有引用原消息 ID 的公开字段。原群普通回复可使用以上配置；对群消息传入 `quote_message_id` 时，此通道返回 `GROUP_QUOTE_UNSUPPORTED`，不会提交一条省略引用的消息。[官方发送群消息接口](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/im-group-message-send)
+
+### 宿主接入其他已授权的群通道
+
+自建宿主已有群收发授权时，可以调用 `Runtime.bind_message_feed(session_id, group_sender=send_group)` 绑定当前已登录的会话，并把返回的函数接到解码后的收件事件流。普通插件只需使用 `ctx.im.reply`。
+
+每次发送时，宿主会以关键字调用 `send_group(account_id=..., conversation_id=..., message=..., quote_message=..., text=..., operation_id=...)`。其中 `message` 是触发回复的原始收件记录；`quote_message` 是按账号、来源和会话核对过的被引记录，普通回复时为 `None`。两条记录可以是同一群内的不同消息。
+
+通道接入方负责按其授权接口提交，并将真实回执转换成字典（含 `state`，可附 `reason`、`messageId`）。只有底层通道能携带原消息引用时，插件的群引用请求才能发出原生引用。插件可以通过 `ReceiptView.state` 和 `reason` 处理通道返回的结果。
+
+## MessageView 字段
+
+下表的默认值用于手工构造 `MessageView`。实际收件由宿主填写可确认的字段。插件可以使用 `event.is_incoming` 读取入站状态。
+
+| 字段 | 类型与构造默认值 | 含义 |
+|---|---|---|
+| `account_id`、`conversation_id` | `str`，必填 | 接收账号标识及会话标识。 |
+| `group_id` | `str`，只读 | 群消息取所属群的 `conversation_id`，其他来源为空字符串。 |
+| `message_id`、`server_message_id` | `str`，`""` | 消息标识及可取得的服务端标识。自行去重时应同时考虑账号、来源及会话。 |
+| `direction`、`is_incoming` | `Direction`，`"in"`；`bool`，计算属性 | `in`、`out`；`is_incoming` 表示方向为 `in`。 |
+| `source_category` | `SourceCategory`，`"unknown"` | 私信 `direct`、群消息 `group`、平台通知 `notification`、未归类 `unknown`。 |
+| `inbox_source` | `InboxSource`，`"unknown"` | 私信的二级来源为普通 `normal`、陌生人 `stranger` 或未知 `unknown`。旧单聊也可缺少二级来源。 |
+| `entry_source` | `EntrySource`，`"unknown"` | 对方从何处发起私信。当前收件通道没有可核实的主页、作品或直播间入口。 |
+| `message_type` | `MessageType`，`"text"` | 归一化的内容类别，取值见下表。 |
+| `raw_message_type` | `int \| str \| None`，`None` | 原始编号或类型名，未知类型保留原值供诊断。 |
+| `text` | `str`，`""` | 可取得的文字、分享标题或卡片描述。图片、表情等可以没有文字。 |
+| `sender_uid`、`sender_name` | `str`，`""` | 发送人标识和可取得的昵称。 |
+| `sender_relation`、`relation_checked_at` | `SenderRelation`，`"unknown"`；`float`，`0.0` | 关系包括 `follower`、`following`、`mutual`、`unknown`。时间为本次关系证据的 Unix 秒数。 |
+| `group_name`、`notification_title` | `str`，`""` | 已知的群名、平台通知标题。 |
+| `occurred_at` | `float`，`0.0` | 消息原始发生时间，单位 Unix 秒。 |
+| `historical`、`replayed` | `bool`，均为 `False` | 首次入库时属于历史补收；本次投递来自本地回放。两项可同时为真。 |
+| `raw` | `dict`，新空字典 | 当前适配层留下的原始业务字段，键随事件来源而异。日常路由优先使用上面的稳定字段。 |
+
+| 内容 | `message_type` 可选值 |
+|---|---|
+| 文字、表情消息、引用回复 | `text`、`sticker`、`quote` |
+| 图片、视频、语音 | `image`、`video`、`voice` |
+| 分享视频、分享图集、卡片 | `shared_video`、`shared_album`、`card` |
+| 仅看一次、撤回、已读、未识别 | `view_once`、`recall`、`read`、`unknown` |
+
+来源和类型独立，例如「群里分享的作品」可同时满足 `source_category="group"` 和 `message_type="shared_video"`。撤回、已读、语音只在输入确认了类型时标记；未知编号仍可通过 `raw_message_type` 查看。
+
+## 上下文、状态与回执
+
+| 接口 | 参数与结果 |
+|---|---|
+| `ctx.account_id`、`ctx.tenant_id`、`ctx.now` | 当前账号、租户和本次上下文创建时的 Unix 时间。插件加载期间可能尚无账号。 |
+| `ctx.config.get(key, default=None)`、`ctx.config.all()` | 读取安装时的配置项或整份配置字典。 |
+| `ctx.kv.get(key)`、`set(key, value)`、`delete(key)` | 按租户与插件名存取字符串，读取不存在的键返回 `None`。需要按账号记状态时，在键中加入账号标识。 |
+| `ctx.kv.get_int(key, default=0)`、`set_int(key, value)`、`incr(key, amount=1)` | 读取、写入整数或增加指定值。`incr` 返回更新后的整数。 |
+| `ctx.log.info(message, **fields)`、`warn(...)`、`error(message, exc_info=False, **fields)` | 记录插件日志，可附带结构化字段。 |
+| `ctx.im.send_text(account_id, conversation_id, text)` | 向账号已有的单聊会话发送文字，返回 `ReceiptView`。 |
+| `ctx.im.reply(message, text, *, quote_message_id=None)` | 按传入的 `MessageView` 选择账号及原会话。省略关键字参数时普通回复，传入字符串消息 ID 时请求引用回复。返回 `ReceiptView`。 |
+| `ctx.im.fetch_messages(account_id, conversation_id, cursor="")` | 读取本地已入库的会话历史，返回 `items`、`nextCursor`、`hasMore`；`items` 为 `MessageView`。 |
+| `ctx.im.status()` | 返回当前账号私信监听状态、最近同步时间、错误与陌生人收件状态。 |
+| `ctx.im.last_seq()` | 返回当前账号已入库的最大消息序号。 |
+| `ctx.im.conversations(limit=20)` | 按本地已入库消息聚合最近会话；返回 `items`、`hasMore`、`unreadSupported=false`。当前不提供未读数。 |
+| `ctx.interaction.comment(video_id, text)` | 在指定作品下发表一条一级评论，返回 `videoId`、`operationId`、`state`、`commentId`、`commentVisible`、`verificationRequired`。 |
+| `ctx.interaction.comment_like(video_id, comment_id, liked=True)` | 点赞/取消点赞评论；`root_comment_id` 用于二级回复场景。 |
+| `ctx.interaction.delete_comment(video_id, comment_id)` | 删除自己发表的评论；只能删自己的，平台拒绝时抛错。 |
+| `ctx.interaction.delete_comments(video_id, comment_ids, stop_on_error=False)` | 批量删除评论；逐条返回 `items`、`deleted`、`failed`。 |
+| `ctx.interaction.like_comments(video_id, comment_ids, liked=True, stop_on_error=False)` | 批量点赞/取消点赞评论；逐条返回 `items`、`updated`、`failed`。 |
+| `ctx.video.detail(video_id)` | 读取作品详情，返回平台字段与归一化字段。 |
+| `ctx.account.own_works(cursor="0", count=20)` | 读取当前账号自己的作品，包含私密/审核状态字段。 |
+| `ctx.account.relationships(kind, offset=0, count=20, refresh=False)` | 读取粉丝或关注列表；`kind` 为 `followers` / `following`。 |
+| `ctx.account.follow_status(sec_uid, expected_uid)` | 核对指定用户是否已关注；两个 ID 都必填。 |
+| `ctx.account.follow_verification(phase, operation_id="")` | 关注触发官方验证时使用；`phase` 为 `start`/`poll`/`refresh`。 |
+| `ctx.account.update_profile(nickname=None, signature=None, *, avatar_path=None, operation_id="")` | 修改当前账号的昵称、简介或头像；头像审核通过后展示。 |
+| `ctx.interaction.comments(video_id, *, cursor="0", count=20)` | 读取一级评论；`replies`、`reply`、`like`、`collect`、`follow` 用法不变。 |
+
+`comment` 需要平台允许该账号评论。若返回 `verificationRequired=true`，插件应停止重试并把 `operationId` 交给宿主验证流程；宿主完成账号验证后再用新的操作号重试。
+
+`ReceiptView` 的必填字段是 `operation_id` 和 `state`。状态有 `accepted`（平台受理）、`rejected`（平台拒绝）、`unknown`（结果待定）。`accepted` 属性仅在状态为 `accepted` 时为真。可选字段包括 `reason`、`message_id`、`server_message_id`（默认空字符串）以及 `status_code`（默认 `None`）。对端是否已读需要独立证据。
+
+对评论和回复而言，`state="accepted"` 只表示平台受理了本次提交；平台仍可能因审核、折叠或可见范围限制而不公开展示。`commentVisible` 只有在回查确认可见时才是 `true`；未确认时不能对外宣称评论已经公开成功。
+
+### 批量发表评论与公开可见性
+
+平台可能按目标作品对评论进行审核或限制可见范围。同一账号在某个作品下持续受限，不代表接口或账号整体不可用；更换到允许正常展示的作品后，评论可以公开显示，批量任务可以继续按正常流程发送。
+
+SDK 没有单独的批量发表评论方法。需要批量时，可以循环调用 `ctx.interaction.comment(video_id, text)`，每条使用独立的操作号并逐条处理回执。批量开始前，建议先在目标作品验证一条评论确实可以公开显示；遇到受理但未公开、验证未完成或结果未知时，停止该目标并核对，不要重复提交已受理的评论。
+
+`state="accepted"` 只表示平台受理；只有 `commentVisible=true` 才表示框架已回查确认可见。
+
+当网页互动写操作已把当前账号标记为需要验证时，评论、回复、点赞、收藏、关注、评论点赞、删除评论和资料修改等网页写入会返回 `ACCOUNT_VERIFICATION_REQUIRED`，在验证完成或重新登录之前不会继续提交。插件应停止自动重试，等待用户完成官方验证；验证入口本身不受此限制。私信与创作中心使用各自的验证链路，不受这个网页互动闸门影响。
+
+### 修改本人资料
+
+`ctx.account.update_profile` 修改当前登录账号的资料，不需要传入账号 ID：
+
+```python
+result = ctx.account.update_profile(
+    nickname="新的昵称",
+    signature="新的简介",       # 传空字符串可清空；省略则不修改
+    avatar_path=r"C:\images\avatar.png",  # 省略则不修改头像
+)
+
+ctx.log.info("资料提交结果", state=result["state"],
+             operation_id=result["operationId"],
+             avatar_review=result.get("avatarReviewPending"))
+```
+
+| 参数 | 规则 |
+|---|---|
+| `nickname` | 省略或 `None` 表示不修改；字符串，最多 20 个 UTF-16 字符，不能换行或包含控制字符。 |
+| `signature` | 省略或 `None` 表示不修改；字符串最多 1000 个 UTF-16 字符；空字符串表示清空。平台还会校验内容。 |
+| `avatar_path` | 框架进程可读的本机图片路径。支持 JPEG/PNG/GIF/WebP/BMP，源文件最大 5 MB；框架会居中裁剪并缩放到 1080×1080 后上传。GIF/动态图取首帧。 |
+| `operation_id` | 可选，省略时宿主生成 UUID。相同的操作编号和相同请求再次调用会返回已保存结果；同一编号用于不同请求会报 `PROFILE_OPERATION_CONFLICT`。 |
+
+返回值包含 `state`（`accepted`/`rejected`）、`operationId`、`statusCode`、`statusMsg`、`changed`（修改字段列表），以及 `nickname`/`signature`/`avatarUri`。头像上传提交成功后 `avatarReviewPending=true`，表示平台仍可能处于审核阶段；请稍后通过 `ctx.account.profile` 或客户端确认实际展示。
+
+平台业务拒绝（例如昵称不符合规则）会返回 `state="rejected"` 和平台 `statusCode`，不会自动重试。字段校验失败、网络错误或登录失效会抛出异常；网络结果未知时不会自动重发，重试前请确认或使用新的操作编号。图片上传链路经过 `/aweme/v1/web/image/upload/token` → ImageX → TOS → 最后一次 `commit/user`；头像与昵称/简介会在同一个提交请求中一并发送。
+
+## 上传与删除作品
+
+扫码登录一次后，私信、搜索、互动、热点、推荐、上传发布和删除使用同一个会话。发布不需要创作者中心二维码，不需要导入浏览器 Cookie，也不会启动浏览器。
+
+| 接口 | 参数与结果 |
+|---|---|
+| `ctx.publish.video(file_path, *, title="", visibility="private")` | 上传本地视频并发布。返回 `itemId`、`videoId`、`link`、`visibility`、`title`，以及平台返回的 `width`、`height`、`duration`。 |
+| `ctx.publish.delete(item_id)` | 删除已发布作品。返回平台原始响应；`status_code` 不为 0 时框架直接抛错，不会把失败当成功。 |
+| `ctx.publish.delete_many(item_ids, stop_on_error=False)` | 批量删除作品；返回 `items`、`deleted`、`failed`，逐条记录成功/失败，默认继续处理剩余项。 |
+
+`visibility` 只接受 `private`（仅自己可见，默认）、`friends`（好友可见）、`public`（公开）。发布前会先校验可见范围，非法值立即抛出 `INVALID_VISIBILITY`，不会发出任何网络请求。
+
+```python
+from framework_sdk import EVENT_MANUAL, Context, Plugin, on
+
+
+class Publisher(Plugin):
+    @on(EVENT_MANUAL)
+    def publish(self, ctx: Context, event: dict) -> None:
+        item = ctx.publish.video(event["file"], title="今日更新", visibility="private")
+        ctx.log.info("已发布", item_id=item["itemId"], link=item["link"])
+        # 测试作品清理：
+        # ctx.publish.delete(item["itemId"])
+```
+
+常见错误码：
+
+| 错误 | 含义 |
+|---|---|
+| `LOGIN_SESSION_EXPIRED` | 平台不再认可该账号会话（例如同一账号在别的地方重新登录过）。应提示用户重新扫码，不要重复重试上传。 |
+| `PLUGIN_ACCOUNT_NOT_LOGGED_IN` | 该账号当前没有可用会话。 |
+| `LICENSE_REQUIRED` | 未授权、过期或吊销时，发布与删除被阻断。 |
+| `VIDEO_FILE_NOT_FOUND` / `VIDEO_FILE_EMPTY` | 本地文件不存在或为空。 |
+| `INVALID_VISIBILITY` | 可见范围不是 `private`、`friends`、`public`。 |
+| `CREATOR_UPLOAD_AUTH_FAILED` / `CREATOR_TOS_UPLOAD_FAILED` / `CREATOR_PUBLISH_FAILED` / `CREATOR_DELETE_FAILED` | 平台对应阶段失败，消息中带平台状态码或原因（例如 `2054` 表示平台不认可该作品）。 |
+
+发布走创作者中心同一条纯协议链路：`upload/auth/v5` → VOD `ApplyUploadInner` → TOS 上传 → `CommitUploadInner` → `create_v2`；删除走 `aweme/delete`。请求签名由随包 Node 运行时生成，会话与主站共用。
+
+## 清单与加载诊断
+
+一个插件目录至少包含 `manifest.json` 和入口 Python 文件。清单需要 `name`、`version` 与 `entry`；`entry` 格式为 `文件名.py:类名`。可用 `triggers` 列出事件名，用 `permissions` 声明能力。程序实际按方法上的装饰器注册处理器。
+
+希望编辑器在清单里也能补全键和事件名时，将本仓库的 [plugin-manifest.schema.json](../assets/plugin-manifest.schema.json) 复制到自己的插件目录，在清单顶层加入 `"$schema": "./plugin-manifest.schema.json"`。也可以让该相对路径指向项目内共用的一份文件。
+
+例如，将随包示例中群图片筛选的 `"image"` 改成 `"imgae"` 后再安装，宿主会给出下面的诊断。此处省略了机器上的目录前缀。
+
+```text
+插件 com.paichong.api_showcase · …\plugin.py:22 · ApiShowcase.on_group_image where.message_type：收到 'imgae'；可选 text、sticker、image、video、shared_video、shared_album、card、quote、view_once、voice、recall、read、unknown；你是否想写 'image'？
+```
+
+| 写法 | 应检查的位置 | 改法 |
+|---|---|---|
+| `@on("gruop.message.received")` | 事件名 | 使用 `EVENT_GROUP_MESSAGE`。 |
+| `where={"mesage_type": "image"}` | 处理函数的 `where.mesage_type` | 改为 `message_type`。 |
+| `where={"message_type": "imgae"}` | 处理函数的 `where.message_type` | 改为 `"image"`，或从编辑器候选值选择。 |
+| `where={"historical": "false"}` | 处理函数的 `where.historical` | 使用 Python 布尔值 `False`。 |
+| `where={"sender_uid": 20002}` | 处理函数的 `where.sender_uid` | ID 使用字符串 `"20002"`。 |
+| 为 `EVENT_MESSAGE` 设置 `group_id="70001"` | 订阅事件与 `where.group_id` | 要匹配这个群，订阅 `EVENT_GROUP_MESSAGE`。 |
+| 群消息处理器使用 `source_category="direct"` | 订阅事件与来源条件 | 将来源改为 `"group"`，或省略已由事件名确定的来源。 |
+| `def handle(self, event): ...` | 处理函数的调用签名 | 改为 `def handle(self, ctx, event): ...`。 |
+| 清单中第二个事件拼错 | `manifest.json` 的 `triggers[1]` | 使用上表中的完整事件名。清单数组下标从 0 开始。 |
+
+正式安装或重新加载会检查声明，即使编辑器没有做静态检查也能发现上述问题。运行时需要查看实际匹配结果时，可在处理器中写一条插件日志，或使用示例的 `MockContext.run(plugin, event_type, event)` 在本地派发合成事件。
