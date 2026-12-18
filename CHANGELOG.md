@@ -1,8 +1,15 @@
 # 更新日志
 
-当前公开测试版本 **4.26.6**（2026-12-18）
+当前公开测试版本 **4.26.7**（2026-12-18）
 
 > 这里列出近期用户可见的变更。更早的历史版本请在[官网更新日志](https://app.paibug.site/#changelog)查看。
+
+## v4.26.7 — 2026-12-18
+
+- 修复 4.26.6 仍只重放旧签名的问题：二维码二次验证通过后，原登录轮询改用新签名，并携带原 2046 响应 `biz_params` 的恢复字段：`passport_mfa_retry_tag`、`std_verify_flow_id`、`std_verify_scene`、`std_verify_template`、`std_verify_token`、`std_verify_type`、`std_verify_way`。
+- 等待二次验证期间不再查询原登录二维码，避免平台轮换验证挑战；验证通过后才用新签名和恢复字段继续查询。
+- 诊断新增 `resume_fields` 字段名列表，只记录发送了哪些恢复字段，不记录字段值或凭据内容；保留 `replayed`、`mfa_token_present` 布尔标记。
+- 新增恢复轮询重新签名、`biz_params` 白名单及验证期间不轮询原码的回归测试。插件 SDK 仍为 4.5.0，Skill 仍为 1.10.0，接口总览示例仍为 1.3.0。
 
 ## v4.26.6 — 2026-12-18
 

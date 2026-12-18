@@ -4,7 +4,7 @@
 
 ## 1. 下载和解压
 
-- 当前版本为 **4.26.6**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
+- 当前版本为 **4.26.7**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
 - 系统要求：Windows 10/11 64 位，需要联网。
 - 从[官方下载页](https://app.paibug.site/#download)或本仓库 Releases 获取安装包。
 - **完整解压 ZIP** 后再运行 `派虫抖音框架.exe`。请保持 `_internal` 和 `依赖` 目录与 exe 在同一目录，不要只复制 exe，也不要删除这两个目录。
@@ -25,13 +25,13 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 1. 打开「账号管理」。
 2. 点击「添加账号」，用抖音 App 扫描窗口里的二维码，并在手机上确认。
-3. 如需二次身份验证，请按提示完成。保留扫码窗口：4.26.6 会在验证开始时冻结触发这次验证的原签名请求，验证通过后只重放冻结的那一次，再恢复普通轮询，等待客户端收到原扫码登录确认、获取并核对账号信息。
+3. 如需二次身份验证，请按提示完成。保留扫码窗口：4.26.7 在等待验证期间不再查询原登录二维码；验证通过后会用新签名继续轮询，并携带原 2046 响应的 `biz_params` 恢复字段，等待客户端收到原扫码登录确认、获取并核对账号信息。
 4. 登录后请在「账号管理」核对昵称、UID 和消息收件状态，确认已开始接收私信、群消息和互动通知。
 5. 已有账号在重启后可点「恢复登录」继续使用。同一抖音账号重复登录时，每个账号只显示一条记录。
 
 ### 扫码登录排查
 
-二次身份验证通过后，客户端仍需收到原登录二维码的确认结果并核对账号信息。4.26.6 只采信本轮成功的验证结果，并会在验证开始时冻结产生挑战的原登录签名请求；验证通过后只重放冻结的那一次，等待验证期间的原码查询不会覆盖它。请保留扫码窗口，查看原登录的最新状态和剩余等待时间，不要再次扫码或连续重试。诊断行中的 `replayed=true` 表示该次查询使用了冻结的签名重放，`mfa_token_present` 只标记内存中是否存在平台轮换的 MFA 凭据，不记录内容。若持续返回身份验证要求或业务码 `7`（平台访问频繁的瞬时状态），请稍后重新发起扫码。
+二次身份验证通过后，客户端仍需收到原登录二维码的确认结果并核对账号信息。4.26.7 只采信本轮成功的验证结果，等待验证期间不再查询原登录二维码；验证通过后才重新签名请求并携带原挑战 `biz_params` 中的恢复字段，例如 `std_verify_flow_id`、`std_verify_token`、`std_verify_way` 和 `passport_mfa_retry_tag`。诊断行中的 `resume_fields` 列出恢复轮询携带的字段名，`mfa_token_present` 只标记内存中是否存在平台轮换的 MFA 凭据，`replayed=true` 仅表示没有恢复字段时使用了旧签名重放；它们都不记录字段值或凭据内容。若持续返回身份验证要求或业务码 `7`（平台访问频繁的瞬时状态），请稍后重新发起扫码。
 
 | 窗口提示 | 建议操作 |
 |---|---|
@@ -92,14 +92,14 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 试用多账号演示
 
-1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.6/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
+1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.7/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
 2. 在客户端选择「插件 → 导入包…」，直接选择这个 ZIP。导入后点击「接口总览演示」旁的「界面」。
 3. 确认模式为 `dry_run`。如果此前已使用此插件，保存的模式可能为 `live`。在「操作账号」中按昵称和 UID 选择已登录的账号。点击「一键演示（自动找参数）」，再点击「运行接口自检」，在结果区核对 UID。
 4. 切换账号会清空「会话 ID」和「删除作品 ID」。已启动的任务继续使用启动时的账号。若显示「未登录」，请先恢复登录再重新打开插件窗口，或手动选择其他账号。
 
 ### 开发插件
 
-可下载[插件开发 Skill 1.10.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.6/paichong-plugin-skill-1.10.0.zip)，也可直接使用本仓库中的 SDK 4.5.0 和示例。使用「插件 → 安装插件…」安装开发目录。
+可下载[插件开发 Skill 1.10.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.7/paichong-plugin-skill-1.10.0.zip)，也可直接使用本仓库中的 SDK 4.5.0 和示例。使用「插件 → 安装插件…」安装开发目录。
 
 - [插件 SDK 接口手册](plugin-sdk.md)
 - [插件 UI 规范](ui-guidelines.md)
