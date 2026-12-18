@@ -18,9 +18,9 @@
 >
 > 本项目与抖音、字节跳动及其关联公司没有任何隶属、合作或官方授权关系。使用自动化软件存在账号限制或封禁风险，请阅读[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
 
-当前版本 **4.26.4**（2026-12-18）　·　插件 SDK **4.5.0**　·　Windows 10/11 64 位
+当前版本 **4.26.5**（2026-12-18）　·　插件 SDK **4.5.0**　·　Windows 10/11 64 位
 
-**本次更新**　在「日志」页右击一条记录，选择[查看原始报文](docs/quickstart.md#查看原始报文)，可逐条查看关联的 HTTP 请求、响应和耗时。报文经脱敏后只缓存在本机内存中。通过二次验证后，扫码窗口会显示原登录状态和剩余等待时间。若登录未完成，可导出[扫码诊断日志](docs/quickstart.md#扫码登录排查)查看每次查询结果。
+**本次更新**　修复部分账号通过二次身份验证后仍反复收到 2046、登录无法继续的问题：客户端会先用触发本次验证的原签名请求重放一次，再恢复普通轮询。重放只在验证成功后进行一次，原签名参数仅保存在内存中。详见[扫码登录排查](docs/quickstart.md#扫码登录排查)。
 
 **从 4.26.0 或更早版本升级**　这些版本未记录卸载操作，残留文件可能被当作新插件加载。升级后请先在「插件」页核对启用状态和运行模式，再恢复账号。详见[插件管理与升级注意事项](docs/quickstart.md#插件状态与恢复)。
 
@@ -30,10 +30,10 @@
 
 | 文件 | GitHub Releases | 官网镜像 |
 |---|---|---|
-| 派虫抖音框架 4.26.4（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.4/paichong-douyin-framework-4.26.4-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.26.4-win64.zip) |
-| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.4/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
-| 插件开发 Skill 1.10.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.4/paichong-plugin-skill-1.10.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.10.0.zip) |
-| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.4/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
+| 派虫抖音框架 4.26.5（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.5/paichong-douyin-framework-4.26.5-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.26.5-win64.zip) |
+| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.5/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
+| 插件开发 Skill 1.10.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.5/paichong-plugin-skill-1.10.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.10.0.zip) |
+| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.5/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
 | 全部版本 | [Releases](https://github.com/wetiao/paichong-douyin-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
 
 - **完整解压后再运行**。不要只复制 `派虫抖音框架.exe`，`_internal` 与 `依赖` 目录必须保留在程序旁边。
