@@ -4,7 +4,7 @@
 
 ## 1. 下载和解压
 
-- 当前版本为 **4.26.8**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
+- 当前版本为 **4.26.9**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
 - 系统要求：Windows 10/11 64 位，需要联网。
 - 从[官方下载页](https://app.paibug.site/#download)或本仓库 Releases 获取安装包。
 - **完整解压 ZIP** 后再运行 `派虫抖音框架.exe`。请保持 `_internal` 和 `依赖` 目录与 exe 在同一目录，不要只复制 exe，也不要删除这两个目录。
@@ -31,18 +31,19 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 扫码登录排查
 
-二次身份验证通过后，客户端仍需收到原登录二维码的确认结果并核对账号信息。客户端只采信本轮成功的验证结果，等待验证期间不再查询原登录二维码；验证通过后才重新签名请求并携带原挑战 `biz_params` 中的恢复字段，例如 `std_verify_flow_id`、`std_verify_token`、`std_verify_way` 和 `passport_mfa_retry_tag`。诊断行中的 `resume_fields` 列出恢复轮询携带的字段名，`mfa_token_present` 只标记内存中是否存在平台轮换的 MFA 凭据，`replayed=true` 仅表示没有恢复字段时使用了旧签名重放；它们都不记录字段值或凭据内容。若持续返回身份验证要求或业务码 `7`（平台访问频繁的瞬时状态），请稍后重新发起扫码。
+二次身份验证通过后，客户端仍需收到原登录的确认结果并核对账号身份。请保持窗口打开。网络短暂中断时，客户端会在验证二维码的有效期内继续查询。
 
 | 窗口提示 | 建议操作 |
 |---|---|
 | 原登录仍要求身份验证、暂未返回有效结果或仍处于等待扫码状态 | 保持窗口打开，客户端会继续查询。无需反复获取二维码。 |
+| 抖音要求再次验证，窗口显示新二维码 | 用同一账号扫描新二维码，在手机上确认。 |
 | 原登录已扫码，请在手机上确认登录 | 在抖音 App 核对并确认本次登录。 |
 | 等待登录确认超时、二维码已过期或手机已拒绝登录 | 本轮查询已结束。如需登录，请重新获取二维码。 |
 | 未能核验本人资料（`LOGIN_PROFILE_REQUEST_FAILED`） | 若原窗口显示「重试完成登录」，可点击它继续使用本次会话。 |
 
 验证通过后，客户端会在 120 秒内继续查询原登录状态。超时后停止发起新查询，已发出的请求可能稍后才返回。最终能否登录仍取决于平台确认和账号核验结果。
 
-如需排查，请记下操作时间和窗口提示，在「日志 → 导出诊断日志」导出文件。打开压缩包里的 `qr/*-login-polls.jsonl`，同一编号对应同一次扫码会话。每行记录一次查询，`kind` 为 `login` 表示原登录，`verification` 表示二次验证。按 `seq` 顺序可查看查询阶段、状态、耗时和可用错误码。反馈时只分享相关片段，先遮挡昵称、UID、手机号等个人信息。
+如需排查，请记下操作时间和窗口提示，从「日志 → 导出诊断日志」保存 ZIP。同编号的 `qr/*-login-polls.jsonl` 和 `verification-diagnostic.json` 属于同一次会话。按 `verify_round` 区分验证轮次，按 `seq` 对照逐次查询的状态、错误码和耗时。`challenge` 为 `same`、`new` 或 `unknown`，分别表示同一轮、新一轮或无法判断。恢复字段仅记录名称及变化，不保存字段值。请遮挡个人信息，只分享与问题相关的片段。
 
 ## 4. 常用页面
 
@@ -94,14 +95,14 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 试用多账号演示
 
-1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.8/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
+1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.9/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
 2. 在客户端选择「插件 → 导入包…」，直接选择这个 ZIP。导入后点击「接口总览演示」旁的「界面」。
 3. 确认模式为 `dry_run`。如果此前已使用此插件，保存的模式可能为 `live`。在「操作账号」中按昵称和 UID 选择已登录的账号。点击「一键演示（自动找参数）」，再点击「运行接口自检」，在结果区核对 UID。
 4. 切换账号会清空「会话 ID」和「删除作品 ID」。已启动的任务继续使用启动时的账号。若显示「未登录」，请先恢复登录再重新打开插件窗口，或手动选择其他账号。
 
 ### 开发插件
 
-可下载[插件开发 Skill 1.10.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.8/paichong-plugin-skill-1.10.0.zip)，也可直接使用本仓库中的 SDK 4.5.0 和示例。使用「插件 → 安装插件…」安装开发目录。
+可下载[插件开发 Skill 1.10.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.9/paichong-plugin-skill-1.10.0.zip)，也可直接使用本仓库中的 SDK 4.5.0 和示例。使用「插件 → 安装插件…」安装开发目录。
 
 - [插件 SDK 接口手册](plugin-sdk.md)
 - [插件 UI 规范](ui-guidelines.md)
