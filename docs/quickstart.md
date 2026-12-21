@@ -4,7 +4,7 @@
 
 ## 1. 下载和解压
 
-- 当前版本为 **4.26.9**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
+- 当前版本为 **4.26.16**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
 - 系统要求：Windows 10/11 64 位，需要联网。
 - 从[官方下载页](https://app.paibug.site/#download)或本仓库 Releases 获取安装包。
 - **完整解压 ZIP** 后再运行 `派虫抖音框架.exe`。请保持 `_internal` 和 `依赖` 目录与 exe 在同一目录，不要只复制 exe，也不要删除这两个目录。
@@ -25,13 +25,13 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 1. 打开「账号管理」。
 2. 点击「添加账号」，用抖音 App 扫描窗口里的二维码，并在手机上确认。
-3. 如需二次身份验证，请按提示完成并保留扫码窗口。验证通过后，客户端会继续查询原登录二维码，等待平台确认并核对账号信息。
+3. 如需二次身份验证，请按提示完成并保留弹窗。有扫码验证时扫描弹窗中的二维码；只提供手机短信验证时，客户端会发送验证码，请在弹窗内输入，未通过可重新输入。
 4. 登录后请在「账号管理」核对昵称、UID 和消息收件状态，确认已开始接收私信、群消息和互动通知。
 5. 已有账号在重启后可点「恢复登录」继续使用。同一抖音账号重复登录时，每个账号只显示一条记录。
 
 ### 扫码登录排查
 
-二次身份验证通过后，客户端仍需收到原登录的确认结果并核对账号身份。请保持窗口打开。网络短暂中断时，客户端会在验证二维码的有效期内继续查询。
+二次身份验证通过后，客户端仍需收到原登录的确认结果并核对账号身份。请保持窗口打开。客户端按平台实际提供的方式验证，验证结果会被平台用于解除本次登录要求。
 
 | 窗口提示 | 建议操作 |
 |---|---|
@@ -95,14 +95,14 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 试用多账号演示
 
-1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.9/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
+1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.16/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
 2. 在客户端选择「插件 → 导入包…」，直接选择这个 ZIP。导入后点击「接口总览演示」旁的「界面」。
 3. 确认模式为 `dry_run`。如果此前已使用此插件，保存的模式可能为 `live`。在「操作账号」中按昵称和 UID 选择已登录的账号。点击「一键演示（自动找参数）」，再点击「运行接口自检」，在结果区核对 UID。
 4. 切换账号会清空「会话 ID」和「删除作品 ID」。已启动的任务继续使用启动时的账号。若显示「未登录」，请先恢复登录再重新打开插件窗口，或手动选择其他账号。
 
 ### 开发插件
 
-可下载[插件开发 Skill 1.10.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.9/paichong-plugin-skill-1.10.0.zip)，也可直接使用本仓库中的 SDK 4.5.0 和示例。使用「插件 → 安装插件…」安装开发目录。
+可下载[插件开发 Skill 1.10.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.26.16/paichong-plugin-skill-1.10.0.zip)，也可直接使用本仓库中的 SDK 4.5.0 和示例。使用「插件 → 安装插件…」安装开发目录。
 
 - [插件 SDK 接口手册](plugin-sdk.md)
 - [插件 UI 规范](ui-guidelines.md)
