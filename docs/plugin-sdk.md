@@ -2,16 +2,18 @@
 
 插件负责选择事件、设置筛选条件和实现处理函数。宿主负责收件、分类和派发，并向函数提供 `Context` 与事件对象。插件可以只观察事件，按需调用宿主能力。
 
+使用普通扫码账号进行群聊、提及、分享和邀请，见[Web 群聊与分享](#web-群聊与分享)。这些接口从框架 4.27.0 和插件 SDK 4.6.0 开始提供。请先在「设置 → 版本与更新」检查并安装更新。
+
 ## 运行第一个插件
 
-只想体验多账号选择时，使用框架 4.26.0 或更新版本，按[快速开始](quickstart.md#试用多账号演示)直接导入示例插件 1.3.0 即可。开发自己的插件时，请按以下步骤安装 SDK 4.5.0。
+只想体验多账号选择时，使用框架 4.26.0 或更新版本，按[快速开始](quickstart.md#试用多账号演示)直接导入示例插件 1.3.0 即可。开发自己的插件时，请按以下步骤安装 SDK 4.6.0。
 
 1. 在自己的插件开发目录打开 PowerShell，使用 Python 3.10 或更高版本创建虚拟环境。将下面的 `$repo` 改为本仓库解压或克隆后的目录。
 
    ```powershell
    $repo = 'C:\你的目录\paichong-douyin-framework'
    py -3 -m venv .venv
-   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps "$repo\assets\paichong_framework_sdk-4.5.0-py3-none-any.whl"
+   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps "$repo\assets\paichong_framework_sdk-4.6.0-py3-none-any.whl"
    Copy-Item -LiteralPath "$repo\examples\api_showcase" -Destination .\api_showcase -Recurse
    ```
 
@@ -108,7 +110,7 @@ def local_progress(ctx):
     return progress
 ```
 
-在 `selected` 上调用账号资料、私信、互动、搜索、发布、代理等接口时，框架使用选中的账号。同一租户内，同一插件的各个上下文共享配置和 KV。需要按账号保存进度时，可用 `f"last_seq:{selected.account_id}"` 作为键。
+在 `selected` 上调用账号资料、私信、群聊、互动、搜索、发布、代理等接口时，框架使用选中的账号。同一租户内，同一插件的各个上下文共享配置和 KV。需要按账号保存进度时，可用 `f"last_seq:{selected.account_id}"` 作为键。
 
 原 `ctx.im` 和 `ctx.proxy` 的用法保持不变。通过 `use` 得到的上下文可省略下表中的 `account_id`，也可沿用原签名并传入相同 UID。省略 UID 时，`fetch_messages` 的翻页游标须用关键字 `cursor=` 传入。
 
@@ -117,12 +119,14 @@ def local_progress(ctx):
 | `ctx.im.send_text(account_id, conversation_id, text)` | `selected.im.send_text(conversation_id, text)` |
 | `ctx.im.send_image(account_id, conversation_id, image_base64)` | `selected.im.send_image(conversation_id, image_base64)` |
 | `ctx.im.send_emoji(account_id, conversation_id, emoji)` | `selected.im.send_emoji(conversation_id, emoji)` |
+| `ctx.im.send_text(account_id, group_id, text, group=True)` | `selected.im.send_text(group_id, text, group=True)` |
+| `ctx.group.members(account_id, group_id, cursor=cursor)` | `selected.group.members(group_id, cursor=cursor)` |
 | `ctx.im.favorite_emoji(account_id, sticker_url)` | `selected.im.favorite_emoji(sticker_url)` |
 | `ctx.im.fetch_messages(account_id, conversation_id, cursor=cursor)` | `selected.im.fetch_messages(conversation_id, cursor=cursor)` |
 | `ctx.proxy.switch(account_id, proxy_id)` | `selected.proxy.switch(proxy_id)` |
 
 - 传给 `use` 的账号为空、不存在或已失效时，框架抛出 `RuntimeError("PLUGIN_ACCOUNT_NOT_LOGGED_IN")`。如果账号在列出后失效，请刷新列表再选择。
-- 在绑定的上下文中传入其他 UID，或用 `selected.im.reply(message, text)` 回复其他账号收到的消息，会抛出 `ValueError("PLUGIN_ACCOUNT_MISMATCH")`。回复仍限于该账号收到消息的原私聊或已授权的原群，引用也须属于同账号、同会话。
+- 在绑定的上下文中传入其他账号 UID，或用 `selected.im.reply(message, text)` 回复其他账号收到的消息，会抛出 `ValueError("PLUGIN_ACCOUNT_MISMATCH")`。回复限于该账号收到消息的原私聊或原群，引用也须属于同账号、同会话。
 
 ## 监听账号会话状态
 
@@ -178,7 +182,7 @@ class GroupImages(Plugin):
 
 ### 在群成员入群或评论提及时运行插件
 
-安装 SDK 4.5.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
+安装 SDK 4.6.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
 
 ```python
 from framework_sdk import (
@@ -206,7 +210,7 @@ class CommunityEvents(Plugin):
 | `event_id`、`message_id` | 前者用于识别同一次业务事件，可用于插件自身的幂等处理。后者定位触发它的原始消息或通知。 |
 | 入群的 `group_id`、`group_name` | 新成员加入的群会话 ID 和可用的群名。 |
 | `member_uid`、`member_name` | 实际入群的新成员。一个平台消息包含多位新人时，框架按成员分别派发。 |
-| 入群的 `reply_target` | 原群入群记录的 `MessageView`。需要在原群发言的插件可将其传给 `ctx.im.reply`，发送能力取决于该账号的授权群通道。此属性用于回复定位。 |
+| 入群的 `reply_target` | 原群入群记录的 `MessageView`。将其传给 `ctx.im.reply` 可定位原群。普通扫码账号经核验后默认使用 Web 群回复。 |
 | `inviter_uid`、`inviter_name` | 平台明确提供的邀请人。不能确定时为空字符串，通过分享入口入群不等于对方主动邀请。 |
 | 提及的 `mentioned_uid`、`actor_uid`、`actor_name` | 被提及的当前账号，以及平台提供的评论人 ID 和昵称。 |
 | `video_id`、`comment_id`、`comment_text` | 被提及的作品、具体评论和平台提供的评论正文。缺失的可选文本为空字符串。 |
@@ -245,17 +249,96 @@ class SelectedGroupMember(Plugin):
 
 | 操作 | 调用 |
 |---|---|
-| 向原私聊或已配置的原粉丝群回复文字 | `ctx.im.reply(event, "回复文字")` |
-| 在私聊中引用触发事件的消息 | `ctx.im.reply(event, "回复文字", quote_message_id=event.message_id)` |
-| 在原私聊中引用先前收到的消息 | `ctx.im.reply(event, "回复文字", quote_message_id=saved_message_id)` |
+| 向原私聊或原群回复文字 | `ctx.im.reply(event, "回复文字")` |
+| 在原私聊或原群引用触发事件的消息 | `ctx.im.reply(event, "回复文字", quote_message_id=event.message_id)` |
+| 在原私聊或原群引用先前收到的消息 | `ctx.im.reply(event, "回复文字", quote_message_id=saved_message_id)` |
 
 保存引用时，将消息 ID 与 `account_id`、`source_category`、`conversation_id` 一起保存。再次引用时，原消息应属于同一账号和会话。通知事件没有可对话的目标。
 
-### 配置正式宿主的粉丝群发送
+## Web 群聊与分享
 
-群文字发送需要为经营者账号开通 `im.group_message`，并取得该账号在本应用下的 `open_id` 和经营授权凭证（business token）。官方要求回复群消息时订阅群消息 Webhook。抖音在群内以“群聊小助手”的身份展示通过这项能力发出的消息。[群消息能力与授权](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/tutorial/open-capabilities/management/private-domain/private-and-group-message) · [群消息 Webhook](https://developer.open-douyin.com/docs/resource/zh-cn/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/group-fans-webhook) · [发送身份变更公告](https://developer.open-douyin.com/forum/bulletin/post/68a5727a8df1fae01b3e6b68)
+**适用范围。** 框架 4.27.0 在普通扫码账号的本人资料核验通过后，自动为该会话绑定 Web 群回复。无需另开开放平台粉丝群权限，也无需配置 `group-replies.json`。宿主对同一登录会话、同一账号手动绑定的群回复通道优先，影响 `ctx.im.reply` 的群回复和引用。下面的主动发送、分享和群管理方法直接用选中账号的 Web 会话。平台仍可按账号状态、群身份和目标权限拒绝操作。
 
-在框架数据目录新建 `group-replies.json`（默认路径为 `%LOCALAPPDATA%\PaiChongDouyin\data\group-replies.json`）。每个扫码账号单独配置一组映射。以下值均为占位符。
+**验证范围。** 本节 Web 能力只做了离线验证，尚未使用真实扫码账号核实群查询、消息投递、对端卡片展示、提及提醒、引用效果或邀请结果。
+
+### 查询群和成员
+
+以下方法都返回字典。普通 `ctx` 需显式传 `account_id`。用 `selected = ctx.accounts.use(account_id)` 选定账号后，可省略首个账号参数，也可以显式传入同一账号。这个规则也适用于下表之后的发送接口。所有 ID 均按字符串传入。
+
+| 普通上下文 | 选定账号后 | 结果 |
+|---|---|---|
+| `ctx.group.list(account_id, *, cursor="0", limit=20)` | `selected.group.list(cursor="0", limit=20)` | 服务端返回的一页群会话，只保留群记录。 |
+| `ctx.group.info(account_id, group_id)` | `selected.group.info(group_id)` | 一个群的资料，包括 `conversationId`、`name`、`participantsCount`、`ownerUid`、`isParticipant` 等。 |
+| `ctx.group.members(account_id, group_id, *, cursor="0", limit=50)` | `selected.group.members(group_id, cursor="0", limit=50)` | 一页成员，含所属群的 `conversationId`。每项有 `uid`、`secUid`、`alias`、`role` 和 `roleName`。 |
+| `ctx.group.invite(account_id, group_id, uid)` | `selected.group.invite(group_id, uid)` | 直接邀请一位数字 UID 对应的用户。回执包含 `state`、`reason`、`submissionAttempted`、`conversationId`、`uid` 和 `operationId`。 |
+
+群 ID 取群资料中的 `conversationId` 或群事件的 `event.group_id`。不要传群名、群主 UID 或 `conversationShortId`。群资料的 `isParticipant` 取 `True`、`False` 或 `None`，其中 `None` 表示成员身份未知。
+
+群列表和成员页的 `limit` 是 1 至 100 的整数。读取 `items` 后检查 `hasMore`，为真时将字符串 `nextCursor` 原样作为下一页的 `cursor`。即使本页没有群，也可能还有下一页。实际查询的 `source` 为 `"server"`，查询失败会报错。要查询本地近期对话，可用 `ctx.im.conversations()`。
+
+### 主动发送与分享
+
+以下方法返回 `ReceiptView`。表中的 `conversation_id` 表示收件会话。默认发往已有私聊，传 `group=True` 时使用群 ID。请用布尔值，`group="false"` 等非布尔参数会引发 `IM_CONVERSATION_TARGET_MISMATCH`。原生提及只发群，群邀请卡只发私聊。
+
+| 普通上下文 | 选定账号后 |
+|---|---|
+| `ctx.im.send_text(account_id, conversation_id, text, *, group=False)` | `selected.im.send_text(conversation_id, text, group=False)` |
+| `ctx.im.send_image(account_id, conversation_id, image_base64, *, group=False)` | `selected.im.send_image(conversation_id, image_base64, group=False)` |
+| `ctx.im.send_emoji(account_id, conversation_id, emoji, *, group=False)` | `selected.im.send_emoji(conversation_id, emoji, group=False)` |
+| `ctx.im.send_mention(account_id, conversation_id, text, mentions)` | `selected.im.send_mention(conversation_id, text, mentions)` |
+| `ctx.im.share_user(account_id, conversation_id, user, *, group=False)` | `selected.im.share_user(conversation_id, user, group=False)` |
+| `ctx.im.share_work(account_id, conversation_id, work, *, group=False)` | `selected.im.share_work(conversation_id, work, group=False)` |
+| `ctx.im.send_link_card(account_id, conversation_id, url, *, title="", description="", cover_url="", group=False)` | `selected.im.send_link_card(conversation_id, url, title="", description="", cover_url="", group=False)` |
+| `ctx.im.share_group(account_id, conversation_id, group_id)` | `selected.im.share_group(conversation_id, group_id)` |
+
+- **群图片与表情**　图片传纯 Base64 字符串，解码后最多 5 MiB。表情传内置名称，如 `"比心"`。
+- **原生提及**　`mentions` 为非空列表。每项含成员的 `uid` 和不带 `@` 的 `name`。可选的 `offset` 是插入前原始正文的 Python 字符位置，从 0 到 `len(text)`，默认 0。正文里不用预先写入提及。框架在指定位置插入 `@名字 `，同一位置按列表顺序插入，自动计算 UTF-16 高亮位置。含提及的最终正文最多 16000 个 UTF-16 码元。
+- **用户名片**　`user` 是要分享的用户标识。分享本人时可用已核验的 UID 或 secUid。分享他人时优先使用 secUid，框架需查到对应资料。仅传数字 UID 时会先从互关、粉丝、关注中查找 secUid，每类最多查 4 页，每页 50 人。查不到会报 `USER_SEC_UID_NOT_FOUND`，资料不匹配也会停止。
+- **作品分享**　`work` 传 15 至 22 位数字作品 ID 字符串或能解析的抖音作品链接。框架读取作品详情，按视频或图集生成分享消息。链接无法解析、作品不可读取或图集没有可用图片时会失败。
+- **链接卡片**　`url` 和可选的 `cover_url` 使用 HTTP 或 HTTPS 地址。这个接口传递整张链接卡，不能为正文中任意一段文字指定蓝字跳转，也不提供自定义问答卡模板。
+- **邀请**　`share_group` 向指定私聊发一张群邀请卡，`group.invite` 直接向群提交成员邀请。两者的 `accepted` 都只表示请求获受理。实际入群可通过入群事件或重新查询成员确认。结果为 `unknown` 时先核对，避免重复发送。
+
+### 用 MockContext 离线试跑
+
+在已安装 `framework_sdk` 4.6.0 的 Python 环境中运行。下例只记录调用，模拟查询会返回空页，模拟回执不能证明真实平台受理。
+
+```python
+from framework_sdk import Mention, MockContext, mock_message
+
+account_id, group_id, uid = "10001", "70001", "20002"
+direct = "0:1:10001:20002"
+ctx = MockContext(account_id=account_id)
+selected = ctx.accounts.use(account_id)
+
+page = ctx.group.list(account_id)
+while page["hasMore"]:
+    page = selected.group.list(cursor=page["nextCursor"])
+assert selected.group.info(group_id)["conversationId"] == group_id
+assert selected.group.members(group_id)["items"] == []
+
+text = "收到啦🙂，请查收"
+mentions = [Mention(uid=uid, name="小林", offset=text.index("请"))]
+receipt = selected.im.send_mention(group_id, text, mentions)
+assert receipt.accepted and ctx.im.sent[-1]["mentions"][0]["offset"] == 5
+
+event = mock_message("发我一份", account_id=account_id, conversation_id=group_id,
+                     source_category="group", sender_uid=uid, message_id="901")
+assert selected.im.reply(event, "已发", quote_message_id=event.message_id).accepted
+assert ctx.im.send_text(account_id, group_id, "收到", group=True).accepted
+assert selected.im.share_user(direct, account_id).accepted
+assert selected.im.share_work(group_id, "7000000000000000001", group=True).accepted
+assert selected.im.send_link_card(direct, "https://example.org", title="活动详情").accepted
+assert selected.im.share_group(direct, group_id).accepted
+assert selected.group.invite(group_id, uid)["state"] == "accepted"
+```
+
+### 旧宿主兼容配置
+
+本节仅供仍在使用官方粉丝群发送通道的旧宿主维护配置。从 4.27.0 起，只有群回复通道尚未绑定时，宿主才尝试使用旧配置。它不会覆盖已绑定的 Web 或手动通道，也不会在 Web 提交失败后自动补发。
+
+旧版官方通道依赖经营者账号的 `im.group_message` 权限、该账号在应用下的 `open_id` 和经营授权凭证（business token）。旧版接入资料见[群消息能力与授权](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/tutorial/open-capabilities/management/private-domain/private-and-group-message)、[群消息 Webhook](https://developer.open-douyin.com/docs/resource/zh-cn/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/group-fans-webhook)和[发送身份变更公告](https://developer.open-douyin.com/forum/bulletin/post/68a5727a8df1fae01b3e6b68)。
+
+旧版配置文件为框架数据目录中的 `group-replies.json`（默认路径为 `%LOCALAPPDATA%\PaiChongDouyin\data\group-replies.json`）。每个账号单独配置一组映射。以下值均为占位符。
 
 ```json
 {
@@ -273,9 +356,9 @@ class SelectedGroupMember(Plugin):
 
 1. 映射左侧使用该账号收到的群事件中的 `group_id`。右侧使用同一个粉丝群在官方查询群信息接口返回的 `group_id`，也可以使用该群官方 Webhook 中的 `content.conversation_short_id`。工作台群列表提供的 `group_token` 是另一种参数，本配置使用 `group_id`。[官方发送群消息接口](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/im-group-message-send)
 2. 将经营授权凭证写入 `token_env` 指定的环境变量，确保启动框架的进程可以读取它。群回复时宿主会重新读取 JSON 映射，保存后下一次群回复即生效。更换 Windows 环境变量值后，从已取得新变量的环境重新启动框架。多个经营者使用各自的变量名。
-3. 插件只传入收到的 `event` 和文字。宿主按账号和群 ID 查映射，只向列入该账号配置的粉丝群提交请求。平台文本长度上限为 150 字。
+3. 插件只传入收到的 `event` 和文字。旧通道按账号和群 ID 查映射，只向列入该账号配置的粉丝群提交请求，文本长度限制为 150 字。
 
-**群内原生引用。** 官方粉丝群发送接口目前没有引用原消息 ID 的公开字段。原群普通回复可使用以上配置；对群消息传入 `quote_message_id` 时，此通道返回 `GROUP_QUOTE_UNSUPPORTED`，不会提交一条省略引用的消息。[官方发送群消息接口](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/server/reach-marketing/instant-message/group-chat/group-message/im-group-message-send)
+旧版官方通道仅支持普通文字回复。传入 `quote_message_id` 时，此通道返回 `GROUP_QUOTE_UNSUPPORTED`，不会提交一条省略引用的消息。当前 Web 群回复可按上文示例请求原生引用。
 
 ### 宿主接入其他已授权的群通道
 
@@ -326,7 +409,7 @@ class SelectedGroupMember(Plugin):
 | `ctx.kv.get(key)`、`set(key, value)`、`delete(key)` | 按租户与插件名存取字符串，读取不存在的键返回 `None`。需要按账号记状态时，在键中加入账号标识。 |
 | `ctx.kv.get_int(key, default=0)`、`set_int(key, value)`、`incr(key, amount=1)` | 读取、写入整数或增加指定值。`incr` 返回更新后的整数。 |
 | `ctx.log.info(message, **fields)`、`warn(...)`、`error(message, exc_info=False, **fields)` | 记录插件日志，可附带结构化字段。 |
-| `ctx.im.send_text(account_id, conversation_id, text)` | 向账号已有的单聊会话发送文字，返回 `ReceiptView`。 |
+| `ctx.im.send_text(account_id, conversation_id, text, *, group=False)` | 默认向已有单聊发送文字，指定 `group=True` 时发往群会话，返回 `ReceiptView`。图片、表情、提及、卡片和群管理见 [Web 群聊与分享](#web-群聊与分享)。 |
 | `ctx.im.reply(message, text, *, quote_message_id=None)` | 按传入的 `MessageView` 选择账号及原会话。省略关键字参数时普通回复，传入字符串消息 ID 时请求引用回复。返回 `ReceiptView`。 |
 | `ctx.im.fetch_messages(account_id, conversation_id, cursor="")` | 读取本地已入库的会话历史，返回 `items`、`nextCursor`、`hasMore`；`items` 为 `MessageView`。 |
 | `ctx.im.status()` | 返回当前账号私信监听状态、最近同步时间、错误与陌生人收件状态。 |
