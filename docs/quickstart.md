@@ -4,7 +4,7 @@
 
 ## 1. 下载和解压
 
-- 当前版本为 **4.27.0**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
+- 当前版本为 **4.27.1**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
 - 系统要求：Windows 10/11 64 位，需要联网。
 - 从[官方下载页](https://app.paibug.site/#download)或本仓库 Releases 获取安装包。
 - **完整解压 ZIP** 后再运行 `派虫抖音框架.exe`。请保持 `_internal` 和 `依赖` 目录与 exe 在同一目录，不要只复制 exe，也不要删除这两个目录。
@@ -78,6 +78,8 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 插件状态与恢复
 
+从 4.27.1 起，插件要求更高版本时，先在「设置 → 版本与更新 → 检查更新」升级，重启后再安装或启用插件。若电脑上有多份框架，请确认正在运行的是刚升级的程序。导入不兼容的插件包时，原来的文件和配置会保留。
+
 打开「插件」页，点击插件旁的「更多」或右键点击插件。想暂时停止运行并保留配置，请选「停用」。
 
 | 操作 | 4.26.1 及以上版本的效果 | 如何恢复 |
@@ -95,14 +97,14 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 试用多账号演示
 
-1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.0/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
+1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.1/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
 2. 在客户端选择「插件 → 导入包…」，直接选择这个 ZIP。导入后点击「接口总览演示」旁的「界面」。
 3. 确认模式为 `dry_run`。如果此前已使用此插件，保存的模式可能为 `live`。在「操作账号」中按昵称和 UID 选择已登录的账号。点击「一键演示（自动找参数）」，再点击「运行接口自检」，在结果区核对 UID。
 4. 切换账号会清空「会话 ID」和「删除作品 ID」。已启动的任务继续使用启动时的账号。若显示「未登录」，请先恢复登录再重新打开插件窗口，或手动选择其他账号。
 
 ### 开发插件
 
-可下载[插件开发 Skill 1.11.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.0/paichong-plugin-skill-1.11.0.zip)，也可直接使用本仓库中的 SDK 4.6.0 和示例。使用「插件 → 安装插件…」安装开发目录。
+可下载[插件开发 Skill 1.11.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.1/paichong-plugin-skill-1.11.0.zip)，也可直接使用本仓库中的 SDK 4.6.0 和示例。使用「插件 → 安装插件…」安装开发目录。
 
 - [插件 SDK 接口手册](plugin-sdk.md)
 - [插件 UI 规范](ui-guidelines.md)
