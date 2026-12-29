@@ -1,8 +1,16 @@
 # 更新日志
 
-当前公开测试版本 **4.27.4**（2026-12-24）
+当前公开测试版本 **4.27.5**（2026-12-29）
 
 > 这里列出近期用户可见的变更。更早的历史版本请在[官网更新日志](https://app.paibug.site/#changelog)查看。
+
+## v4.27.5 — 2026-12-29
+
+- 新增主动私信：可以对从来没有私信过的用户发起第一条消息。插件调用 `ctx.im.send_to(account_id, uid, text)`，选中账号后用 `selected.im.send_to(uid, text)`，本机接口为 `POST /api/im/send_to`。
+- 会话标识由双方账号本地拼出，首条提交时短 ID 传 0、省略会话票据，由平台建立会话；发出后立即回查会话取得短 ID 与票据，后续消息继续走原发送链路。
+- 失败分支可枚举：`IM_RECIPIENT_INVALID`、`IM_RECIPIENT_IS_SELF`、`IM_CONVERSATION_CREATE_FAILED_<code>`、`IM_CONVERSATION_CREATE_REFUSED_<decision>`、`IM_VERIFICATION_REQUIRED`、`IM_CONVERSATION_NOT_CONFIRMED`。
+- 本次只完成合成验证（全量 1,380 项回归含 9 项新增用例），未在真实账号上确认平台是否允许建会话。
+- 插件 SDK 升至 4.6.1，开发 Skill 升至 1.11.1，示例插件仍为 1.3.0。
 
 ## v4.27.4 — 2026-12-24
 

@@ -18,7 +18,7 @@
 >
 > 本项目与抖音、字节跳动及其关联公司没有任何隶属、合作或官方授权关系。使用自动化软件存在账号限制或封禁风险，请阅读[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
 
-当前版本 **4.27.4**（2026-12-24）　·　插件 SDK **4.6.0**　·　Windows 10/11 64 位
+当前版本 **4.27.5**（2026-12-24）　·　插件 SDK **4.6.0**　·　Windows 10/11 64 位
 
 **本次更新**　缩短窗口缩放后恢复布局和首次切页的等待时间。密集收件时，消息和日志会分批刷新。现在可以从资源管理器将一个或多个可信的插件 ZIP [直接拖入主窗口](docs/quickstart.md#拖入插件包)。快速拖动窗口左上角时仍可能短暂出现黑边。
 
@@ -32,10 +32,10 @@
 
 | 文件 | GitHub Releases | 官网镜像 |
 |---|---|---|
-| 派虫抖音框架 4.27.4（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.4/paichong-douyin-framework-4.27.4-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.27.4-win64.zip) |
-| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.4/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
-| 插件开发 Skill 1.11.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.4/paichong-plugin-skill-1.11.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.11.0.zip) |
-| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.4/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
+| 派虫抖音框架 4.27.5（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.5/paichong-douyin-framework-4.27.5-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.27.5-win64.zip) |
+| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.5/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
+| 插件开发 Skill 1.11.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.5/paichong-plugin-skill-1.11.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.11.0.zip) |
+| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.27.5/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
 | 全部版本 | [Releases](https://github.com/wetiao/paichong-douyin-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
 
 - **完整解压后再运行**。不要只复制 `派虫抖音框架.exe`，`_internal` 与 `依赖` 目录必须保留在程序旁边。
