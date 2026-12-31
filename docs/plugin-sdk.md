@@ -6,20 +6,17 @@
 
 ## 运行第一个插件
 
-只想体验多账号选择时，使用框架 4.26.0 或更新版本，按[快速开始](quickstart.md#试用多账号演示)直接导入示例插件 1.3.0 即可。开发自己的插件时，请按以下步骤安装 SDK 4.6.0。
-
-1. 在自己的插件开发目录打开 PowerShell，使用 Python 3.10 或更高版本创建虚拟环境。将下面的 `$repo` 改为本仓库解压或克隆后的目录。
+1. 将插件开发 Skill 解压，在含 `assets` 和 `examples` 的目录打开 PowerShell，使用 Python 3.10 或更高版本创建虚拟环境。开发构建也可直接使用 `devkit` 中的同版 wheel。
 
    ```powershell
-   $repo = 'C:\你的目录\paichong-douyin-framework'
    py -3 -m venv .venv
-   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps "$repo\assets\paichong_framework_sdk-4.6.0-py3-none-any.whl"
-   Copy-Item -LiteralPath "$repo\examples\api_showcase" -Destination .\api_showcase -Recurse
+   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps .\assets\paichong_framework_sdk-4.7.0-py3-none-any.whl
+   Copy-Item -LiteralPath .\examples\api_showcase -Destination .\api_showcase -Recurse
    ```
 
 2. 在编辑器中选择刚创建的 `.venv\Scripts\python.exe`。以支持 Python 类型提示的编辑器打开 `api_showcase/plugin.py`。在 `@on(` 内可查看事件，在 `MessageFilter(` 内可查看筛选参数；输入 `event.` 或 `ctx.` 可以查看事件字段或宿主方法。
 3. 示例默认 `mode=dry_run`：只读接口会实际查询，写操作只写日志；填好目标并把 `mode` 改为 `live` 后才会真正发送、互动或发布。
-4. 在「插件」页点击「安装插件…」，选择开发目录中的 `api_showcase`。点击「界面」，选择「操作账号」，再点「一键演示（自动找参数）」和「运行接口自检」。也可以派发 `manual.invoke`（payload `{"action":"self_check"}`）在事件上下文中运行自检。每个接口的返回摘要写入插件日志。
+4. 在「插件」页点「安装插件…」选择 `api_showcase` 目录，或用「导入包…」导入示例 ZIP。点「界面」选择操作账号、确认模式，再运行接口自检。通过本机 HTTP 派发 `manual.invoke` 时，用 `payload` 指定已登录账号和动作，例如 `{"accountId":"替换为已登录账号的 UID","action":"self_check"}`。自检按已配置的参数执行，返回摘要写入插件日志。
 
 **在编辑器里查看错误位置。** 使用 VS Code + Pylance 时，可在工作区设置中将 `python.analysis.typeCheckingMode` 设为 `standard`。使用 Pyright 时，可在插件工程的 `pyrightconfig.json` 中设置 `{"typeCheckingMode": "standard"}`。例如，在示例中把 `"image"` 写成 `"imgae"`，编辑器会标记该筛选声明，框架加载时也会给出修正建议。
 
@@ -62,11 +59,11 @@ def build_ui(self, ctx, window):
 
 插件页在清单声明了 `ui.entry` 时会显示「界面」按钮（双击插件行也可打开）。耗时操作请自行开线程，完成后用 `window.ui_call(...)` 更新控件；不要在非 UI 线程直接操作 Tk 控件。
 
-**交付与更新**　把插件目录放到 `<数据目录>/plugin-dev/<插件名>/`，在「插件 → 开发目录」刷新后安装或重载。也可以压成 ZIP，用「导入包…」安装。右键「更新插件」可从原目录或原包更新并保留配置。
+**交付与更新**：把插件目录放到 `<数据目录>/plugin-dev/<插件名>/`，在「插件 → 开发目录」刷新后一键安装/重载；也可以压成 ZIP 用「导入包…」安装。已安装插件会记录安装来源，右键「更新插件」可从原目录/原包更新并保留配置。
 
-从框架 4.26.1 起，已停用的插件在重启、更新和重载时不会执行插件代码。修改后想测试 `on_load`，请先核对配置，再手动启用。更新前会核对 `manifest.json` 的 `name`，发布同一插件的新版本时应保留原名。启动扫描会跳过已卸载的插件和路径不同的同名副本。详见[停用、卸载与重新安装](quickstart.md#插件状态与恢复)。
+**重启与恢复**　4.26.1 起，启动扫描按租户和清单名检查状态。停用后重启或更新都不执行插件代码，手动启用会恢复原配置。卸载会移除注册和配置，保留文件并记住卸载选择。要恢复，请重新安装目录或导入 ZIP。外部开发目录不会被启动扫描自动遍历。旧版 4.26.0 没有这项修复，升级时无法还原旧版已丢失的记录。
 
-**界面风格**：插件窗口应与客户端保持一致——使用 `customtkinter` 控件；主色 `#1677FF`，正文 `#1D2129`，辅助文字 `#86909C`，边框 `#E5E6EB`；外边距 18–20，圆角 12；危险操作二次确认；耗时操作开线程后 `window.ui_call` 回 UI。完整规范见 [插件 UI 规范](ui-guidelines.md)。
+**界面风格**：插件窗口应与客户端保持一致——使用 `customtkinter` 控件；主色 `#1677FF`，正文 `#1D2129`，辅助文字 `#86909C`，边框 `#E5E6EB`；外边距 18–20，圆角 12；危险操作二次确认；耗时操作开线程后 `window.ui_call` 回 UI。完整规范见插件开发 Skill 的 `references/ui-guidelines.md`（源码仓库 `框架/docs/UI设计规范.md`）。
 
 ## 订阅事件
 
@@ -182,7 +179,7 @@ class GroupImages(Plugin):
 
 ### 在群成员入群或评论提及时运行插件
 
-安装 SDK 4.6.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
+安装 SDK 4.7.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
 
 ```python
 from framework_sdk import (
@@ -300,7 +297,7 @@ class SelectedGroupMember(Plugin):
 
 ### 用 MockContext 离线试跑
 
-在已安装 `framework_sdk` 4.6.0 的 Python 环境中运行。下例只记录调用，模拟查询会返回空页，模拟回执不能证明真实平台受理。
+在已安装 `framework_sdk` 4.7.0 的 Python 环境中运行。下例只记录调用，模拟查询会返回空页，模拟回执不能证明真实平台受理。
 
 ```python
 from framework_sdk import Mention, MockContext, mock_message
@@ -411,10 +408,11 @@ assert selected.group.invite(group_id, uid)["state"] == "accepted"
 | `ctx.log.info(message, **fields)`、`warn(...)`、`error(message, exc_info=False, **fields)` | 记录插件日志，可附带结构化字段。 |
 | `ctx.im.send_text(account_id, conversation_id, text, *, group=False)` | 默认向已有单聊发送文字，指定 `group=True` 时发往群会话，返回 `ReceiptView`。图片、表情、提及、卡片和群管理见 [Web 群聊与分享](#web-群聊与分享)。 |
 | `ctx.im.reply(message, text, *, quote_message_id=None)` | 按传入的 `MessageView` 选择账号及原会话。省略关键字参数时普通回复，传入字符串消息 ID 时请求引用回复。返回 `ReceiptView`。 |
-| `ctx.im.fetch_messages(account_id, conversation_id, cursor="")` | 读取本地已入库的会话历史，返回 `items`、`nextCursor`、`hasMore`；`items` 为 `MessageView`。 |
+| `ctx.im.send_to(account_id, uid, text)` | 对**没有会话记录**的用户发起首条私信。会话由平台建立，成功后返回含 `conversationId` 的回执；后续消息用返回的会话走 `send_text`。选中账号时用 `ctx.selected.im.send_to(uid, text)`。 |
+| `ctx.im.fetch_messages(account_id, conversation_id, cursor="")` | 先读账号的一页本地收件记录，再按会话筛选 `MessageView`。即使 `items` 为空，若 `hasMore` 为真，仍可传入 `nextCursor` 继续读取。 |
 | `ctx.im.status()` | 返回当前账号私信监听状态、最近同步时间、错误与陌生人收件状态。 |
 | `ctx.im.last_seq()` | 返回当前账号已入库的最大消息序号。 |
-| `ctx.im.conversations(limit=20)` | 按本地已入库消息聚合最近会话；返回 `items`、`hasMore`、`unreadSupported=false`。当前不提供未读数。 |
+| `ctx.im.conversations(limit=20)` | 默认按本地消息聚合，`unreadSupported=false`。实验开关 `DSH_IM_SERVER_CONVERSATIONS=1` 会尝试读取服务端列表。查询失败或列表为空时返回本地结果，附 `serverError` 或 `serverEmpty`。 |
 | `ctx.interaction.comment(video_id, text)` | 在指定作品下发表一条一级评论，返回 `videoId`、`operationId`、`state`、`commentId`、`commentVisible`、`verificationRequired`。 |
 | `ctx.interaction.comment_like(video_id, comment_id, liked=True)` | 点赞/取消点赞评论；`root_comment_id` 用于二级回复场景。 |
 | `ctx.interaction.delete_comment(video_id, comment_id)` | 删除自己发表的评论；只能删自己的，平台拒绝时抛错。 |
@@ -422,13 +420,13 @@ assert selected.group.invite(group_id, uid)["state"] == "accepted"
 | `ctx.interaction.like_comments(video_id, comment_ids, liked=True, stop_on_error=False)` | 批量点赞/取消点赞评论；逐条返回 `items`、`updated`、`failed`。 |
 | `ctx.video.detail(video_id)` | 读取作品详情，返回平台字段与归一化字段。 |
 | `ctx.account.own_works(cursor="0", count=20)` | 读取当前账号自己的作品，包含私密/审核状态字段。 |
-| `ctx.account.relationships(kind, offset=0, count=20, refresh=False)` | 读取粉丝或关注列表；`kind` 为 `followers` / `following`。 |
+| `ctx.account.relationships(kind, *, offset=0, count=20, refresh=False)` | `followers` 查询粉丝，`following` 查询关注，`friends` 查询互关。 |
 | `ctx.account.follow_status(sec_uid, expected_uid)` | 核对指定用户是否已关注；两个 ID 都必填。 |
-| `ctx.account.follow_verification(phase, operation_id="")` | 关注触发官方验证时使用；`phase` 为 `start`/`poll`/`refresh`。 |
+| `ctx.account.follow_verification(phase, operation_id="")` | 关注触发官方验证时，`phase` 使用 `start`、`status`、`refresh`。评论验证的查询阶段才使用 `poll`。 |
 | `ctx.account.update_profile(nickname=None, signature=None, *, avatar_path=None, operation_id="")` | 修改当前账号的昵称、简介或头像；头像审核通过后展示。 |
 | `ctx.interaction.comments(video_id, *, cursor="0", count=20)` | 读取一级评论；`replies`、`reply`、`like`、`collect`、`follow` 用法不变。 |
 
-`comment` 需要平台允许该账号评论。若返回 `verificationRequired=true`，插件应停止重试并把 `operationId` 交给宿主验证流程；宿主完成账号验证后再用新的操作号重试。
+`comment` 需要平台允许该账号评论。出现 `verificationRequired=true` 时，插件应停止重试并保留 `operationId`。只有在回执明确为 `not_sent`、`automaticRetryAllowed=true`、验证发生在提交和回查之前、操作号与原会话一致且验证通过等条件满足时，桌面宿主才会尝试继续原操作一次。提交结果未知时先核对，不要换操作号自动补发。
 
 `ReceiptView` 的必填字段是 `operation_id` 和 `state`。状态有 `accepted`（平台受理）、`rejected`（平台拒绝）、`unknown`（结果待定）。`accepted` 属性仅在状态为 `accepted` 时为真。可选字段包括 `reason`、`message_id`、`server_message_id`（默认空字符串）以及 `status_code`（默认 `None`）。对端是否已读需要独立证据。
 
@@ -517,12 +515,12 @@ class Publisher(Plugin):
 
 从框架 4.27.1 起，安装、导入、更新和加载会检查这一要求。版本不足时，客户端提示升级并在执行插件代码前停止，导入不兼容的 ZIP 不会覆盖原插件。请在实际运行的框架中打开「设置 → 版本与更新 → 检查更新」，升级后重新导入或打开插件。旧框架本身不会检查此字段，面向旧版分发的插件可在入口处检查自己依赖的能力。
 
-希望编辑器在清单里也能补全键和事件名时，将本仓库的 [plugin-manifest.schema.json](../assets/plugin-manifest.schema.json) 复制到自己的插件目录，在清单顶层加入 `"$schema": "./plugin-manifest.schema.json"`。也可以让该相对路径指向项目内共用的一份文件。
+如需编辑器补全清单键和事件名，可从开发 Skill 的 `assets/` 或开发构建的 `devkit/` 复制 `plugin-manifest.schema.json` 到插件目录，在清单顶层加入 `"$schema": "./plugin-manifest.schema.json"`。正式客户端 ZIP 未附 `devkit/`。
 
-例如，将[群图片筛选示例](#筛选一条消息)中的 `"image"` 改成 `"imgae"` 后再安装，宿主会给出类似下面的诊断。
+例如，将随包示例中群图片筛选的 `"image"` 改成 `"imgae"` 后再安装，宿主会给出下面的诊断。此处省略了机器上的目录前缀。
 
 ```text
-插件 com.example.group_images · …\plugin.py:6 · GroupImages.on_group_image where.message_type：收到 'imgae'；可选 text、sticker、image、video、shared_video、shared_album、card、quote、view_once、voice、recall、read、unknown；你是否想写 'image'？
+插件 com.paichong.api_showcase · …\plugin.py:22 · ApiShowcase.on_group_image where.message_type：收到 'imgae'；可选 text、sticker、image、video、shared_video、shared_album、card、quote、view_once、voice、recall、read、unknown；你是否想写 'image'？
 ```
 
 | 写法 | 应检查的位置 | 改法 |
