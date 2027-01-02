@@ -12,7 +12,7 @@ Skill 包内含 `VERSION` 和 `scripts/sync_update.py`。每次使用 Skill 开�
 
    ```powershell
    py -3 -m venv .venv
-   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps .\assets\paichong_framework_sdk-4.8.0-py3-none-any.whl
+   & .\.venv\Scripts\python.exe -m pip install --upgrade --no-index --no-deps .\assets\paichong_framework_sdk-4.9.0-py3-none-any.whl
    Copy-Item -LiteralPath .\examples\api_showcase -Destination .\api_showcase -Recurse
    ```
 
@@ -181,7 +181,7 @@ class GroupImages(Plugin):
 
 ### 在群成员入群或评论提及时运行插件
 
-安装 SDK 4.8.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
+安装 SDK 4.9.0 后，从 `framework_sdk` 导入下列对象。类型提示会列出各自可用的筛选字段和事件属性。
 
 ```python
 from framework_sdk import (
@@ -299,7 +299,7 @@ class SelectedGroupMember(Plugin):
 
 ### 用 MockContext 离线试跑
 
-在已安装 `framework_sdk` 4.8.0 的 Python 环境中运行。下例只记录调用，模拟查询会返回空页，模拟回执不能证明真实平台受理。
+在已安装 `framework_sdk` 4.9.0 的 Python 环境中运行。下例只记录调用，模拟查询会返回空页，模拟回执不能证明真实平台受理。
 
 ```python
 from framework_sdk import Mention, MockContext, mock_message
