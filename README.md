@@ -1,7 +1,8 @@
 <div align="center">
   <img src="assets/paichong-icon.png" width="96" height="96" alt="派虫抖音框架">
   <h1>派虫抖音框架</h1>
-  <p><strong>多账号私信、群消息、互动通知、评论回复与作品发布，统一到一个 Windows 桌面工作台。</strong></p>
+  <p><strong>Windows 抖音多账号自动化框架｜私信自动回复 · 评论自动回复 · 群消息 · 作品发布 · 直播福袋 · 同城推荐 · Python 插件 SDK</strong></p>
+  <p><sub>Douyin Multi-Account Automation Framework for Windows</sub></p>
   <p>
     <a href="https://github.com/wetiao/paichong-douyin-framework/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/wetiao/paichong-douyin-framework?label=release&color=23845B"></a>
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1677FF">
@@ -17,6 +18,8 @@
 > **当前为公开测试阶段，不收取软件使用费。** 客户端首次使用仍需要测试授权码；授权、版本通知和问题反馈请加 QQ 群 **316795106**。
 >
 > 本项目与抖音、字节跳动及其关联公司没有任何隶属、合作或官方授权关系。使用自动化软件存在账号限制或封禁风险，请阅读[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
+
+派虫抖音框架是一个面向 Windows 的抖音多账号自动化桌面工具。它通过抖音 App 扫码登录，集中管理多个账号的私信、群消息、评论、互动通知和作品，并提供 Python 插件 SDK。常见使用场景包括抖音私信自动回复、评论自动回复、群消息管理、直播福袋自动参与、同城推荐流采集、作品发布与批量互动。
 
 当前版本 **4.32.1**（2027-01-02）　·　插件 SDK **4.9.0**　·　Windows 10/11 64 位
 
@@ -49,13 +52,28 @@
 - **私信与群消息**：实时收件、历史消息读取、去重、会话列表；支持文字、图片、表情、分享等消息类型。
 - **互动通知**：评论、提及、关注、点赞等互动通知集中接收，可交给插件自动处理。
 - **评论与回复**：发表一级评论、回复一级/二级评论、删除评论、评论点赞；支持通过插件做批量任务，并对评论的公开可见性做只读核对。
+- **直播福袋**：读取直播间福袋详情与参与条件，自动进入直播间、发送条件口令、参与免费福袋，并在开奖后查询中奖结果；支持手动测试与自动循环。
+- **同城推荐**：通过安卓协议读取官方同城推荐流和城市列表，支持自动定位、城市码切换与首屏/续页加载。
 - **账号关系**：关注/取消关注、粉丝与关注列表、作品详情与用户资料查询。
 - **内容创作**：使用主站会话上传并发布作品、删除作品；支持私密、好友和公开可见性参数。
-- **搜索与发现**：关键词搜索、热点、推荐流、分享链接解析、表情目录。
-- **插件系统**：插件 SDK 4.9.0 支持选择操作账号、清单校验、自定义插件窗口、事件订阅和手动派发；视频搜索支持 `search_id` 批次透传。
+- **搜索与发现**：关键词搜索、热点、推荐流、同城推荐、城市列表、分享链接解析、表情目录。
+- **插件系统**：插件 SDK 4.9.0 支持选择操作账号、清单校验、自定义插件窗口、事件订阅和手动派发；客户端接口列表覆盖 83 个公开能力；视频搜索支持 `search_id` 批次透传。
 - **自动化接口**：插件直接调用进程内 `ctx.*` 接口。本机 HTTP 接口默认关闭。
 - **自动更新**：客户端内检查、下载、SHA-256 与签名校验，替换失败自动回滚。
 - **本地数据**：账号会话快照、日志、插件和配置保存在本机数据目录，可随客户端迁移。
+
+## 适用场景
+
+如果你正在搜索以下能力，这个项目可能符合需求：
+
+- 抖音多账号管理 / 多账号私信 / 多开抖音桌面客户端
+- 抖音私信自动回复 / 关键词回复 / 粉丝私信管理
+- 抖音评论自动回复 / 评论批量回复 / 评论点赞
+- 抖音群消息助手 / 群成员管理 / 群邀请
+- 抖音直播福袋助手 / 自动抢福袋 / 开奖查询
+- 抖音同城推荐流 / 城市列表 / 同城作品
+- 抖音自动发布作品 / 作品删除 / 分享链接解析
+- 抖音 Python 插件开发 / 插件 SDK / 本机自动化
 
 ## 快速开始
 
@@ -139,6 +157,27 @@
 </details>
 
 <details>
+<summary><strong>支持抖音直播福袋和同城推荐吗？</strong></summary>
+
+支持。直播福袋提供福袋详情、进入直播间、发送条件口令、参与免费福袋和开奖查询；同城推荐提供官方同城推荐流与城市列表。自动福袋只处理免费口令福袋，粉丝团、付费礼物等条件会跳过。参见[直播福袋版本说明](https://github.com/wetiao/paichong-douyin-framework/releases/tag/v4.32.0)和[插件 SDK 接口手册](docs/plugin-sdk.md)。
+
+</details>
+
+<details>
+<summary><strong>可以做抖音私信自动回复和评论自动回复吗？</strong></summary>
+
+可以。框架负责多账号收件、去重和通知派发，插件通过 `ctx.im`、`ctx.interaction` 和事件订阅实现私信回复、评论回复、关键词回复及批量互动。示例和接口说明见[插件 SDK 接口手册](docs/plugin-sdk.md)与[快速开始](docs/quickstart.md)。
+
+</details>
+
+<details>
+<summary><strong>支持 AI 辅助开发插件吗？</strong></summary>
+
+支持。项目提供插件 SDK、接口手册、清单 Schema、示例插件和插件开发 Skill；Skill 包含 `SKILL.md`、参考文档、示例与自动更新脚本，可配合 AI 助手生成或修改业务插件。
+
+</details>
+
+<details>
 <summary><strong>如何反馈问题？</strong></summary>
 
 可以在本仓库 Issues 提交问题，或加入 QQ 群 **316795106** 反馈。提交前请查看快速开始中的排查说明；不要发送 Cookie、session、授权码、机器码、密码、私信正文或评论正文。需要日志时，请在「日志 → 导出诊断日志」导出文件。发送前请检查内容、遮挡个人信息，只分享与问题相关的片段。
@@ -151,6 +190,12 @@
 可能需要应对平台验证，也可能触发账号限制或封禁。请使用合规的操作频率，优先在测试账号上验证，并自行评估风险。软件按现状提供，作者不对账号封禁、数据丢失或平台规则变化承担责任。完整说明见[免责声明](DISCLAIMER.md)和[许可协议](LICENSE.md)。
 
 </details>
+
+## 常见搜索关键词
+
+抖音多账号管理软件、抖音私信自动回复、抖音评论自动回复、抖音群消息助手、抖音自动发布作品、抖音直播福袋助手、抖音抢福袋、抖音同城推荐、抖音 Python 插件、抖音插件 SDK、抖音桌面客户端、Windows 抖音自动化工具。
+
+English: Douyin multi-account automation, Douyin auto reply, Douyin private message bot, Douyin comment automation, Douyin live lucky bag, Douyin same-city feed, Douyin plugin SDK, Douyin desktop app for Windows.
 
 ## 文档
 
