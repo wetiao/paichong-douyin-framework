@@ -4,7 +4,7 @@
 
 ## 1. 下载和解压
 
-- 当前版本为 **4.30.0**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
+- 当前版本为 **4.31.0**。从 4.26.0 或更早版本升级时，请先阅读[插件状态说明](#插件状态与恢复)。
 - 系统要求：Windows 10/11 64 位，需要联网。
 - 从[官方下载页](https://app.paibug.site/#download)或本仓库 Releases 获取安装包。
 - **完整解压 ZIP** 后再运行 `派虫抖音框架.exe`。请保持 `_internal` 和 `依赖` 目录与 exe 在同一目录，不要只复制 exe，也不要删除这两个目录。
@@ -103,7 +103,7 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 ### 试用多账号演示
 
-1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.30.0/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
+1. 使用框架 4.26.0 或更新版本，从 [GitHub Releases](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.31.0/api_showcase-1.3.0.zip) 或[官网](https://app.paibug.site/download/api_showcase-1.3.0.zip) 下载 `api_showcase-1.3.0.zip`。
 2. 将 ZIP 拖入 4.27.5 或更新版本的主窗口，或选择「插件 → 导入包…」并选中这个 ZIP。导入后点击「接口总览演示」旁的「界面」。
 3. 确认模式为 `dry_run`。如果此前已使用此插件，保存的模式可能为 `live`。在「操作账号」中按昵称和 UID 选择已登录的账号。点击「一键演示（自动找参数）」，再点击「运行接口自检」，在结果区核对 UID。
 4. 切换账号会清空「会话 ID」和「删除作品 ID」。已启动的任务继续使用启动时的账号。若显示「未登录」，请先恢复登录再重新打开插件窗口，或手动选择其他账号。
@@ -112,7 +112,7 @@ Windows 可能提示“未知发布者”或 SmartScreen 警告。请先确认�
 
 业务插件统一放在 `<数据目录>\plugins\<插件名>\`，可在客户端「插件 → 插件文件夹」直接打开；AI 助手使用 Skill 开发时也应直接把插件写入这个目录。ZIP 或包含 `manifest.json` 的插件目录可直接拖入主窗口，「安装插件…」和「导入包…」也会把文件放入统一插件文件夹。运行中新建插件用「插件 → 刷新」发现，修改已有插件后右键「重新加载」；启动时也会自动发现新目录。直播玩法插件仍使用独立的 `<数据目录>\直播玩法\plugins\`。
 
-可下载[插件开发 Skill 1.13.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.30.0/paichong-plugin-skill-1.13.0.zip)，也可直接使用本仓库中的 SDK 4.7.0 和示例。Skill 内含 `scripts/sync_update.py`，每次使用前运行 `python scripts/sync_update.py --apply` 可检查并自动更新文档、示例和资产。
+可下载[插件开发 Skill 1.14.0](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.31.0/paichong-plugin-skill-1.14.0.zip)，也可直接使用本仓库中的 SDK 4.8.0 和示例。Skill 内含 `scripts/sync_update.py`，每次使用前运行 `python scripts/sync_update.py --apply` 可检查并自动更新文档、示例和资产。
 
 - [插件 SDK 接口手册](plugin-sdk.md)
 - [插件 UI 规范](ui-guidelines.md)
