@@ -4,7 +4,7 @@
   <p><strong>Windows 抖音多账号自动化框架｜私信自动回复 · 评论自动回复 · 群消息 · 作品发布 · 直播福袋 · 同城推荐 · Python 插件 SDK</strong></p>
   <p><sub>Douyin Multi-Account Automation Framework for Windows</sub></p>
   <p>
-    <a href="https://github.com/wetiao/paichong-douyin-framework/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/wetiao/paichong-douyin-framework?label=release&color=23845B"></a>
+    <a href="https://github.com/wetiao/douyin-comment-auto-reply-framework/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/wetiao/douyin-comment-auto-reply-framework?label=release&color=23845B"></a>
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-1677FF">
     <img alt="status" src="https://img.shields.io/badge/status-public%20beta%20free-23845B">
     <img alt="license" src="https://img.shields.io/badge/license-proprietary%20EULA-E5484D">
@@ -35,11 +35,11 @@
 
 | 文件 | GitHub Releases | 官网镜像 |
 |---|---|---|
-| 派虫抖音框架 4.32.1（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.32.1/paichong-douyin-framework-4.32.1-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.32.1-win64.zip) |
-| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.32.1/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
-| 插件开发 Skill 1.15.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.32.1/paichong-plugin-skill-1.15.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.15.0.zip) |
-| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.32.1/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
-| 全部版本 | [Releases](https://github.com/wetiao/paichong-douyin-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
+| 派虫抖音框架 4.32.1（Windows x64） | [下载客户端](https://github.com/wetiao/douyin-comment-auto-reply-framework/releases/download/v4.32.1/paichong-douyin-framework-4.32.1-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.32.1-win64.zip) |
+| 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/douyin-comment-auto-reply-framework/releases/download/v4.32.1/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
+| 插件开发 Skill 1.15.0 | [下载 Skill](https://github.com/wetiao/douyin-comment-auto-reply-framework/releases/download/v4.32.1/paichong-plugin-skill-1.15.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.15.0.zip) |
+| SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/douyin-comment-auto-reply-framework/releases/download/v4.32.1/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
+| 全部版本 | [Releases](https://github.com/wetiao/douyin-comment-auto-reply-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
 
 - **完整解压后再运行**。不要只复制 `派虫抖音框架.exe`，`_internal` 与 `依赖` 目录必须保留在程序旁边。
 - **体验多账号操作**　将 `api_showcase-1.3.0.zip` 拖入主窗口，或通过「插件 → 导入包…」导入。打开「界面」，在「操作账号」中选择昵称和 UID，确认模式为 `dry_run` 后进行只读演示。
@@ -159,7 +159,7 @@
 <details>
 <summary><strong>支持抖音直播福袋和同城推荐吗？</strong></summary>
 
-支持。直播福袋提供福袋详情、进入直播间、发送条件口令、参与免费福袋和开奖查询；同城推荐提供官方同城推荐流与城市列表。自动福袋只处理免费口令福袋，粉丝团、付费礼物等条件会跳过。参见[直播福袋版本说明](https://github.com/wetiao/paichong-douyin-framework/releases/tag/v4.32.0)和[插件 SDK 接口手册](docs/plugin-sdk.md)。
+支持。直播福袋提供福袋详情、进入直播间、发送条件口令、参与免费福袋和开奖查询；同城推荐提供官方同城推荐流与城市列表。自动福袋只处理免费口令福袋，粉丝团、付费礼物等条件会跳过。参见[直播福袋版本说明](https://github.com/wetiao/douyin-comment-auto-reply-framework/releases/tag/v4.32.0)和[插件 SDK 接口手册](docs/plugin-sdk.md)。
 
 </details>
 
@@ -214,7 +214,7 @@ English: Douyin multi-account automation, Douyin auto reply, Douyin private mess
 | QQ 交流群 | **316795106**（公开测试授权、版本通知、问题反馈） |
 | 官网 | <https://app.paibug.site/> |
 | 论坛/社区 | <https://app.paibug.site/community/> |
-| 问题反馈 | [本仓库 Issues](https://github.com/wetiao/paichong-douyin-framework/issues) |
+| 问题反馈 | [本仓库 Issues](https://github.com/wetiao/douyin-comment-auto-reply-framework/issues) |
 
 <p>
   <img src="assets/qq-group.png" width="260" alt="派虫抖音框架交流群 316795106">
