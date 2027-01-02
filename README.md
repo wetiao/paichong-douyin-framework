@@ -62,6 +62,20 @@
 - **自动更新**：客户端内检查、下载、SHA-256 与签名校验，替换失败自动回滚。
 - **本地数据**：账号会话快照、日志、插件和配置保存在本机数据目录，可随客户端迁移。
 
+## 抖音评论自动回复与私信自动回复
+
+框架提供多账号收件、评论读取与回复、评论点赞、互动通知和事件派发；业务插件可以组合成评论关键词自动回复、评论区批量回复、私信关键词回复和群消息回复。
+
+常用接口：
+
+- 读取评论：`ctx.interaction.comments(video_id, cursor="0", count=20)`
+- 回复评论：`ctx.interaction.reply(video_id, comment_id, text)`
+- 发表评论：`ctx.interaction.comment(video_id, text)`
+- 私信回复：`ctx.im.reply(message, text)`
+- 私信发送：`ctx.im.send_text(account_id, conversation_id, text)`
+
+评论自动回复类插件建议先在测试作品和测试账号验证公开可见性，再逐步启用批量任务；平台可能对评论进行审核或限制可见范围。
+
 ## 适用场景
 
 如果你正在搜索以下能力，这个项目可能符合需求：
