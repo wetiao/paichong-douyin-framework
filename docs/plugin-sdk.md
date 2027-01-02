@@ -4,6 +4,8 @@
 
 使用普通扫码账号进行群聊、提及、分享和邀请，见[Web 群聊与分享](#web-群聊与分享)。这些接口从框架 4.27.0 和插件 SDK 4.6.0 开始提供。请先在「设置 → 版本与更新」检查并安装更新。
 
+Skill 包内含 `VERSION` 和 `scripts/sync_update.py`。每次使用 Skill 开发插件前运行 `python scripts/sync_update.py --apply`：它读取官网签名更新清单的 `skill` 字段，必要时回退 GitHub 最新 Release，校验后自动更新当前 Skill 的文档、示例、SDK wheel 和脚本；已经是最新或无法联网时继续使用本地资料。
+
 ## 运行第一个插件
 
 1. 将插件开发 Skill 解压，在含 `assets` 和 `examples` 的目录打开 PowerShell，使用 Python 3.10 或更高版本创建虚拟环境。开发构建也可直接使用 `devkit` 中的同版 wheel。

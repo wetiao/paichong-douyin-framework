@@ -20,7 +20,7 @@
 
 当前版本 **4.29.0**（2027-01-02）　·　插件 SDK **4.7.0**　·　Windows 10/11 64 位
 
-**本次更新**　优化插件管理：业务插件统一放在 `plugins` 目录，插件页新增「插件文件夹」，支持拖入 ZIP 或插件目录、启动/刷新自动发现、右键「重新加载」。插件开发 Skill 1.12.1 已更新为让 AI 直接把业务插件写入统一插件文件夹；直播玩法插件仍使用独立目录。
+**本次更新**　优化插件管理：业务插件统一放在 `plugins` 目录，插件页新增「插件文件夹」，支持拖入 ZIP 或插件目录、启动/刷新自动发现、右键「重新加载」。插件开发 Skill 1.13.0 已更新为让 AI 直接把业务插件写入统一插件文件夹，并新增自动更新脚本：使用前按官网签名清单或 GitHub Release 检查并更新文档、示例和资产；直播玩法插件仍使用独立目录。
 
 **日志中的原始报文和复制内容可能含登录凭证、个人信息或业务数据，请勿直接分享。** 排查问题时请使用「导出诊断日志」，检查后只分享相关片段。诊断包不包含报文缓存。
 
@@ -34,7 +34,7 @@
 |---|---|---|
 | 派虫抖音框架 4.29.0（Windows x64） | [下载客户端](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.29.0/paichong-douyin-framework-4.29.0-win64.zip) | [官网下载](https://app.paibug.site/download/paichong-douyin-framework-4.29.0-win64.zip) |
 | 接口总览演示插件 1.3.0 | [下载插件](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.29.0/api_showcase-1.3.0.zip) | [官网下载](https://app.paibug.site/download/api_showcase-1.3.0.zip) |
-| 插件开发 Skill 1.12.1 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.29.0/paichong-plugin-skill-1.12.1.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.12.1.zip) |
+| 插件开发 Skill 1.13.0 | [下载 Skill](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.29.0/paichong-plugin-skill-1.13.0.zip) | [官网下载](https://app.paibug.site/download/paichong-plugin-skill-1.13.0.zip) |
 | SHA-256 校验清单 | [查看校验值](https://github.com/wetiao/paichong-douyin-framework/releases/download/v4.29.0/SHA256SUMS.txt) | [官网校验值](https://app.paibug.site/download/SHA256SUMS.txt) |
 | 全部版本 | [Releases](https://github.com/wetiao/paichong-douyin-framework/releases) | [官网下载页](https://app.paibug.site/#download) |
 
@@ -88,7 +88,7 @@
 
 开发多账号插件时，用 `ctx.accounts.list()` 读取当前租户的已登录账号，再用 `ctx.accounts.use(account_id)` 取得独立的账号上下文。参见[选择已登录账号](docs/plugin-sdk.md#选择已登录账号)。
 
-使用 AI 助手开发插件时，可下载**插件开发 Skill 1.12.1**（包含 SDK、手册、示例和 `SKILL.md`）。示例默认使用 `dry_run`，会实际执行只读查询。切换到 `live` 后，接口自检也会执行已配置的发送、互动、发布和删除操作。
+使用 AI 助手开发插件时，可下载**插件开发 Skill 1.13.0**（包含 SDK、手册、示例、`SKILL.md` 和自动更新脚本）。每次使用前运行 `python scripts/sync_update.py --apply`，会按官网签名清单或 GitHub Release 检查并更新 Skill 文档、示例和资产。示例默认使用 `dry_run`，会实际执行只读查询。切换到 `live` 后，接口自检也会执行已配置的发送、互动、发布和删除操作。
 
 业务插件统一放在 `<数据目录>\plugins\<插件名>\`，可通过客户端「插件 → 插件文件夹」直接打开；把插件 ZIP 或包含 `manifest.json` 的插件目录拖入主窗口即可导入/复制到该目录。启动或插件页刷新会自动发现新目录，修改已有插件后右键「重新加载」。Skill 已指示 AI 在开发时直接写入这个统一目录；直播玩法插件仍放在独立的 `<数据目录>\直播玩法\plugins\`。
 
