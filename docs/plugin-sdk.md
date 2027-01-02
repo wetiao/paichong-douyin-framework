@@ -427,6 +427,14 @@ assert selected.group.invite(group_id, uid)["state"] == "accepted"
 | `ctx.account.follow_verification(phase, operation_id="")` | 关注触发官方验证时，`phase` 使用 `start`、`status`、`refresh`。评论验证的查询阶段才使用 `poll`。 |
 | `ctx.account.update_profile(nickname=None, signature=None, *, avatar_path=None, operation_id="")` | 修改当前账号的昵称、简介或头像；头像审核通过后展示。 |
 | `ctx.interaction.comments(video_id, *, cursor="0", count=20)` | 读取一级评论；`replies`、`reply`、`like`、`collect`、`follow` 用法不变。 |
+| `ctx.feed.same_city(*, city="", count=20, pull_type=1)` | 读取官方安卓同城推荐流。`city=""` 自动定位，也可传城市码；首屏 `pull_type=1`、续页 `pull_type=2`，无游标。 |
+| `ctx.feed.cities()` | 返回同城城市列表：`here`、`hot`、`all`。 |
+| `ctx.live_lucky.feed(*, limit=40)` | 读取官方直播推荐流房间，含 `webRid`、`roomId`、`hasLottery` 等字段。 |
+| `ctx.live_lucky.scan(*, limit=40, min_wait=30, free_only=True)` | 扫描推荐流中剩余时间足够的福袋；优先只查询带 `hasLottery` 标记的房间。 |
+| `ctx.live_lucky.room(web_rid)`、`enter(web_rid)`、`leave(web_rid)` | 解析直播间、进入直播间、退出直播间。`leave` 应在停止或关闭窗口时调用。 |
+| `ctx.live_lucky.info(web_rid)` | 读取当前福袋的奖品、开奖时间、参与条件、`freeEligible` 与 `conditionTypes`。 |
+| `ctx.live_lucky.check(web_rid, lottery_id="")` | 查询参与资格与开奖结果：`activated`、`userCondition`、`result`（`pending`/`won`/`lost`）、`prize`。 |
+| `ctx.live_lucky.participate(web_rid, *, min_wait=12, send_command=True)` | 提交手动参与、发送条件口令并查询 `user_condition.has_activated`；只自动处理免费福袋。 |
 
 `comment` 需要平台允许该账号评论。出现 `verificationRequired=true` 时，插件应停止重试并保留 `operationId`。只有在回执明确为 `not_sent`、`automaticRetryAllowed=true`、验证发生在提交和回查之前、操作号与原会话一致且验证通过等条件满足时，桌面宿主才会尝试继续原操作一次。提交结果未知时先核对，不要换操作号自动补发。
 
@@ -441,6 +449,8 @@ assert selected.group.invite(group_id, uid)["state"] == "accepted"
 SDK 没有单独的批量发表评论方法。需要批量时，可以循环调用 `ctx.interaction.comment(video_id, text)`，每条使用独立的操作号并逐条处理回执。批量开始前，建议先在目标作品验证一条评论确实可以公开显示；遇到受理但未公开、验证未完成或结果未知时，停止该目标并核对，不要重复提交已受理的评论。
 
 `state="accepted"` 只表示平台受理；只有 `commentVisible=true` 才表示框架已回查确认可见。
+
+`ctx.live_lucky` 使用当前扫码账号的直播登录会话。`participate` 会提交 `condition_type=6`、发送福袋条件中的口令（如有），并在口令被识别后继续提交条件，直到 `user_condition.has_activated=true` 或超过轮询次数。粉丝团、付费礼物、分享、关注等非免费口令条件会返回 `skipped=true` 与原因，不会自动扣除账号资产。平台可能对高频福袋查询返回 444 或滑块验证，建议循环间隔 3–5 秒，不要并发扫描多个账号。
 
 当网页互动写操作已把当前账号标记为需要验证时，评论、回复、点赞、收藏、关注、评论点赞、删除评论和资料修改等网页写入会返回 `ACCOUNT_VERIFICATION_REQUIRED`，在验证完成或重新登录之前不会继续提交。插件应停止自动重试，等待用户完成官方验证；验证入口本身不受此限制。私信与创作中心使用各自的验证链路，不受这个网页互动闸门影响。
 
