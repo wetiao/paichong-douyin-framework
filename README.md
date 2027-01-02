@@ -220,6 +220,8 @@ English: Douyin multi-account automation, Douyin auto reply, Douyin private mess
   <img src="assets/qq-group.png" width="260" alt="派虫抖音框架交流群 316795106">
 </p>
 
+如果这个项目对你有帮助，欢迎给仓库点一个 Star ⭐，这有助于让更多需要抖音多账号、私信自动回复、评论自动回复和直播福袋工具的人找到项目。
+
 ## 许可证与声明
 
 - [最终用户许可协议（公开测试版）](LICENSE.md)
